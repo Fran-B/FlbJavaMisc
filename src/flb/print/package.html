@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en-US" class="no-js">
+  <head>
+    <title>flb.print package</title>
+    <meta name="Title" content="flb.print package">
+    <meta name="Description" content="flb.print package">
+    <meta name="Keywords" content="flb.print package">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="siteid" content="us">
+    <meta name="countryid" content="US">
+    <meta name="robots" content="index, follow">
+    <meta name="country" content="United States">
+    <meta name="Language" content="en">
+    <!--meta name="Updated Date" content="2019-03-04T20:06:36Z"-->
+  </head>
+  <body>
+    <p>
+      This package provides tools for interfacing with a
+      {@link javax.print.PrintService} and documents.
+
+      Although a number of javax objects provide for printing capabilities,
+      there are limitations to using those that this package overcomes.
+      However, using this package requires that "page formatting" mechanisms
+      be implemented that the javax solutions do not require.
+
+      The {@link flb.doc} package defines the "document" interfaces and the
+      {@link flb.doc.text} package provides some plain-text document
+      implementations.
+    </p>
+    <p>
+      <b>Note</b> that this package also provides some "preference management"
+      tools that are useful when collecting "document page setup" information
+      from the user to be passed to the standard
+
+      {@link javax.print.PrintService} printer interfaces.
+    </p>
+
+    <h2>Basic Usage</h2>
+    <div style="margin-left: 1em;">
+      <p>
+        The steps invloved are reasonably simple at this level:
+      </p>
+      <ul>
+        <li>
+          <b>Create a {@link PrintDocument}</b>
+
+          A number of implementations currently exist in the {@link flb.doc}
+          package or you can implement your own.  The main problem for your
+          implementation is where to get the "content" that the document is
+          expected to "print".
+        </li>
+        <li>
+          <b>Instantiate a {@link PrinterDialog}</b>
+
+          This requires nothing more than the parent as is standard with other
+          {@link javax.swing.JDialog} implementations.  However, it does
+          accept a {@link java.util.Collection} of {@link PaperSizeEnum}
+          members that allows an application to reduce the number of paper
+          sizes displayed for user selection.
+        </li>
+        <li>
+          <b>Call {@link PrinterDialog#promptPrint}</b>
+
+          to display the printer interface dialog and interact with the user
+          in order to print the document.
+        </li>
+        <!--
+        <li>
+          <b></b>
+        </li>
+        -->
+      </ul>
+      <p>
+        Those who wish to implement dialog interfaces to collect printing
+        preferences for an implementation should look at the description of
+        the {@link PrinterDialog}
+
+        where the various "panel" classes used in that implementation are
+        listed.  The descriptions for each of those list the "preferences"
+        that they support user control over.
+      </p>
+
+    </div>
+
+    <h2>Implementing Preferences</h2>
+    <div style="margin-left: 1em;">
+      <p>
+        Persistent "user preferences" should be stored using the tools in the
+        {@link java.util.prefs} package.
+
+        Generally, print preferences would not fall into that category since
+        they would be document specific and should be contained within the
+        document storage, not in user-specific storage that is independent of
+        the document instance.  However, the "preference management" classes
+        described below do not prevent user-storage; they just do not
+        implement it.  Keep in mind that preferences like default-printer,
+        default-paper, and duplex are often implemented at the system level.
+        Therefore, there is no real need to "print preferences" to be stored
+        per user by an application.
+      </p>
+      <p>
+        The standard preferences for a print job are specified by a
+
+        {@link javax.print.attribute.PrintRequestAttributeSet} instance.  That
+        requires a number of
+
+        {@link javax.print.attribute.PrintRequestAttribute} instances in order
+        to specify things like: paper-size, orientation, etc.
+      </p>
+      <p>
+        The "document" provided to the print job must also provide a
+
+        {@link javax.print.attribute.DocAttributeSet} instance.  That requires
+        a number of {@link javax.print.attribute.DocAttribute} instances that
+        are a subset of the
+
+        {@link javax.print.attribute.PrintRequestAttribute} instances plus
+        optional Compression and DocumentName attributes.
+      </p>
+      <p>
+        Unknown, but likely printer dependent, is how the printer resolves
+        conflicts between the information in those two sets of attributes.
+        Most likely the printer implementation considers one to override the
+        other.  Experience has shown that all printers contain a set of
+        defaults to cover any attributes that are not specified.
+      </p>
+      <p>
+        This package contains a {@link PrintPrefsMgr} class that can be used
+        as a container for the document/application
+
+        {@link javax.print.attribute.PrintRequestAttributeSet} information.
+
+        <br/><b>Note</b> that the {@link PrinterDialog} and/or its "panel
+        implementations" do not yet provide a direct interface to that
+        manager, but that will hopefully be changed in the near future.
+      </p>
+      <p>
+        The {@link flb.doc} package contains similar manager classes for the
+        {@link javax.print.attribute.DocAttributeSet} information.
+      </p>
+
+      <!--
+
+      Both:
+
+        Chromaticity,
+        Finishings (staple, bind, cover, etc.),
+        Media, MediaName, MediaPrintableArea, MediaSizeName, MediaTray,
+        NumberUp, OrientationRequested, PageRanges,
+        PrinterResolution (feed and cross-feed resulotion in DPCM or DPI units),
+        PrintQuality, SheetCollate, Sides
+
+      Doc:
+        Compression, DocumentName,
+
+      Print:
+        Copies, Destination, DialogOwner, DialogTypeSelection, Fidelity,
+        JobHoldUntil, JobImpressions, JobKOctets, JobMediaSheets, JobName,
+        JobPriority, JobSheets, MultipleDocumentHandling,
+        PresentationDirection, RequestingUserName,
+
+      -->
+    </div>
+
+    <!--
+    <h2></h2>
+    <div style="margin-left: 1em;">
+      <p>
+        
+      </p>
+      <ul>
+        <li>
+          <b></b>
+        </li>
+      <ul>
+    </div>
+    -->
+    <!--
+        Need hierarchy for print preferences and attributes:
+
+        * User interface panel
+        * PrintRequestAttributeSet
+        * DocumentAttributeset
+
+        Printer dialog interface is currently spread accross a number of
+        different panels so that some implementati0ons can be easily changed.
+
+        Needed:
+          * Add user controls for:
+            - (X) CollateSheets to bottom of PrintLayoutPanel
+            - (X) "Print in Color" to top of PrintPaperControlPanel
+              or bottom of PrintMediaAndQualityPanel
+          * Top-level interface for such panels that require implementation:
+            - () updateFrom(AttributeSet) changes panel to display attributes.
+            - () updateInto(AttributeSet) changes set to contain selected into.
+            - () updateFrom(PrintPrefsMgr)
+            - () updateInto(PrintPrefsMgr)
+          * Need to resolve dialog interface(s) to "preference managers"
+            - Design must take document preferences into account as well as
+              print preferences.
+            - 
+        -->
+  </body>
+</html>

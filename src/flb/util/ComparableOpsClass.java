@@ -1,0 +1,84 @@
+/**
+ *
+ * Copyright (C) 2025 Francis L. Belliveau 
+ *
+ * @author Francis L. Belliveau
+ * @since 20250220
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a
+ * copy of this software and associated documentation files (the "Software"),
+ * to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ * and/or sell copies of the Software, and to permit persons to whom the
+ * Software is furnished to do so, subject to the following conditions:
+ * 
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ * 
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ * DEALINGS IN THE SOFTWARE.
+ * 
+ *
+ ***************************************************************************
+ */
+package flb.util;
+
+/**
+ * Defines an implementation for ComparableOps interface.
+ *
+ * Provides an implementation for the methods required by the
+ * {@link ComparableOps} interface.  Only the compareTo() method would then
+ * need to be implemented.
+ *
+ * @param <T> Main type for comparison operations.
+ *
+ ***************************************************************************
+ */
+public abstract class ComparableOpsClass<T> implements ComparableOps<T>
+{
+    /**
+     * Default constructor for class ComparableOpsClass does nothing
+     * since no member data exists.
+     *
+     ***********************************************************************
+     */
+    public ComparableOpsClass()
+    {
+        // no member data so constructor not needed
+    } /* ComparableOpsClass */
+
+    /*
+     ***********************************************************************
+     * Define implementations required by immediate parent.
+     ***********************************************************************
+     */
+    public boolean EQ(T other)
+    {
+        return ComparableOps.EQ(this, other);
+    } /* EQ */
+
+    public boolean GT(T other)
+    {
+        return ComparableOps.GT(this, other);
+    } /* GT */
+
+    public boolean GE(T other)
+    {
+        return ComparableOps.GE(this, other);
+    } /* GE */
+
+    public boolean LT(T other)
+    {
+        return ComparableOps.LT(this, other);
+    } /* LT */
+
+    public boolean LE(T other)
+    {
+        return ComparableOps.LE(this, other);
+    } /* LE */
+}

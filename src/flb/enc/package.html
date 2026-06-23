@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-US" class="no-js">
+  <head>
+    <title>flb.enc package</title>
+    <meta name="Title" content="flb.enc package">
+    <meta name="Description" content="flb.enc package">
+    <meta name="Keywords" content="flb.enc package">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="siteid" content="us">
+    <meta name="countryid" content="US">
+    <meta name="robots" content="index, follow">
+    <meta name="country" content="United States">
+    <meta name="Language" content="en">
+    <!--meta name="Updated Date" content="2019-03-04T20:06:36Z"-->
+  </head>
+  <body>
+    <p>
+      This package provides tools for encoding and decoding documents. The
+      {@link AbstractPwdKeyListMgr} and {@link AbstractEncMgr} classes
+      provide the application control interfaces for the encoding
+      mechanisms.  However, they must be defined in a manner consistent with
+      both each other, and the application implementation.
+    </p>
+    <p>
+      The {@link EncScriptMgr} class provides an implementation that allows
+      the {@link AbstractEncMgr} implementation to set up an "encoding"
+      script and then use it for both encoding and decoding.  The script is
+      composed of any number of {@link AbstractEncStep} instances with
+      minimal requirements as described by its documentation.  Thus new
+      customized encoding steps can be easily added without having to alter
+      the script interpreter.
+    </p>
+    <p>
+      Earliest form of encryption is "symbol replacememt" dating back as
+      far as 1900 BC.  That can generally be cracked using "frequency
+      analysis", but a "polymorphic cypher" version can be used to thwart
+      that cracking method.  Various polymorphic schemes continued to be as
+      recently as WW-II.
+    </p>
+    <p>
+      A form of this is provided by the {@link AsciiSub} and
+      {@link EncStepAsciiSub} classes.
+    </p>
+    <p>
+      Modern schemes divide the bits being encrypted into portions and then
+      "scramble" them in some manner.  NIST uses the "Rijndael" scheme
+      even though the public-domain "Serpent" scheme is often judged as
+      more secure.  The main reason for the choice is that Serpent is more
+      difficult to implement.
+    </p>
+    <div style="margin-left: 1em;">
+      <p>
+        <b>From </b><a href="https://en.wikipedia.org/wiki/Serpent_(cipher)">
+          https://en.wikipedia.org/wiki/Serpent_(cipher)</a>
+      </p>
+      <div style="margin-left: 1em;">
+        <p>
+          Like other AES submissions, Serpent has a block size of 128 bits and
+          supports a key size of 128, 192, or 256 bits. The cipher is a
+          32-round substitution–permutation network operating on a block of
+          four 32-bit words. Each round applies one of eight 4-bit to 4-bit
+          S-boxes 32 times in parallel.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

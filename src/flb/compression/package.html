@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-US" class="no-js">
+  <head>
+    <title>flb.compression package</title>
+    <meta name="Title" content="flb.compression package">
+    <meta name="Description" content="flb.compression package">
+    <meta name="Keywords" content="flb.compression package">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="siteid" content="us">
+    <meta name="countryid" content="US">
+    <meta name="robots" content="index, follow">
+    <meta name="country" content="United States">
+    <meta name="Language" content="en">
+    <meta name="Updated Date" content="2026-05-28">
+  </head>
+  <body>
+    <h2>Overview</h2>
+    <div style="margin-left: 2em;">
+      <p>
+        These classes exist to support for data compression techniques.  The
+        {@link LzwBytes} class provides the main mechanism that compresses or
+        decompresses bytes of information using a custom LZW compression
+        mechanism.  The {@link LzwNibbles} class provides an example of how
+        the {@link LzwBytes} class might be extended in order to separate each
+        byte into a pair of {@code 4-bit} nibbles in an attempt to reduce the
+        size of the initial dictionary.
+      </p>
+
+      <h3>Regarding LzwNibbles</h3>
+      <div style="margin-left: 2em;">
+        <p>
+          The {@link LzwNibbles} class was created thinking that better
+          compression might be achieved by starting with a dictionary
+          containing only {@code 4-bit} values.  That turned out the be less
+          useful than expected because as soon as a "compression code" is
+          output, the size of each original byte goes from eight bits to ten
+          because at least one bit must be added to each nibble in order to
+          support the {@code 5-bit} code values in the output.  Not only does
+          that cause expansion on small data sets, it also bloats large data
+          set too quickly to be beneficial.
+        </p>
+        <p>
+          That said, it is still a useful example of how {@link LzwBytes} can
+          be extended to support a custom dictionary with minimal effort.
+          That would be for a special case, but could be useful.  See the
+          following example for a reasonable possibility:
+        </p>
+
+        <h4>Custom Dictionary Example</h4>
+        <div style="margin-left: 2em;">
+          <p>
+            Suppose the data only uses byte values in the range
+
+            {@code 101..160} inclusive.  That would be only {@code 60}
+            different original values per byte.  A compression solution could
+            be created in a manner similar to how {@link LzwNibbles} was
+            created as follows:
+          </p>
+          <ul>
+            <li>
+              Set the "input bit count" to only {@code 5} bits.
+            </li>
+            <li>
+              Provide an input value supplier that subtracts {@code 102} from
+              each input value; thus shifting the input range down to
+
+              {@code 0..59}.
+            </li>
+            <li>
+              Provide a dictionary solution that initializes only those
+              expected input code values ({@code 0..59}).  That allows the
+              first three compression codes created to also fit into
+
+              {@code 5-bit} output values.
+            </li>
+          </ul>
+          <p>
+            Thus the first input values will be "compacted" down from eight to
+            five bits.  That's a {@code 37.5%} size reduction before
+            compression even begins.  The maximum number of output bits will
+            obviously need to be chosen carefully based on the trade-off
+            between maximum output value size, and frequency of compression
+            resets.
+          </p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-US" class="no-js">
+  <head>
+    <title>flb.compression.old package</title>
+    <meta name="Title" content="flb.compression.old package">
+    <meta name="Description" content="flb.compression.old package">
+    <meta name="Keywords" content="flb.compression.old package">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="siteid" content="us">
+    <meta name="countryid" content="US">
+    <meta name="robots" content="index, follow">
+    <meta name="country" content="United States">
+    <meta name="Language" content="en">
+    <meta name="Updated Date" content="2026-05-28">
+    <style>
+      div {
+          margin-left: 2em;
+      }
+      table {
+          border: 2px solid;
+          border-collapse: collapse;
+      }
+      td, th {
+          border: 1px solid;
+          padding-left: .5em;
+          padding-right: .5em;
+      }
+      th {
+          border-width: 1px 1px 2px 1px;
+      }
+      td.R {
+          border-right-style: none;
+          padding-right: 0em;
+          text-align: right;
+      }
+      td.F {
+          border-left-style: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="margin-left: 2em;">
+      <p>
+        The compression package was created to contain an
+        implementation of the LZW compression algorithm. This
+        "compression.old" package contains the original
+        implementations created during development.  They have been
+        preserved herein for historical and educational purposes.
+        It contains a few specialized objects that may provide useful
+        logic or ideas for other purposes.
+        </p>
+        <p>
+        Implementation begain with a description and some code
+        suggested by an AI in a web search.  The {@link LzwString} and
+        {@link LzwBytes} classes represent those original
+        implementations.
+      </p>
+
+      <h2>LzwString Notice</h2>
+      <div style="margin-left: 2em;">
+        <p>
+          The {@link LzwString} class implementation does not work because
+          the {@code encode()} method does not produce an output string
+          that is formatted as expected by the {@code decode()} method.
+        </p>
+      </div>
+      <h2>LzwBytes</h2>
+      <div style="margin-left: 2em;">
+        <p>
+          The {@link LzwBytes} class represents the first functional
+          implementation derived from the suggested code.  It provides
+          static {@code encode()} and {@code decode()} methods that are
+          compatible with each other.
+        </p>
+        <p>
+          This implementation also includes the detection and handling of
+          "dictionary overflow".  However, it uses fixed-length 12-bit
+          integers and therefore is nore likely to expand, rather than
+          compress, small amounts of data.
+        </p>
+      </div>
+      <h2>LzwBytes Implementation</h2>
+      <div style="margin-left: 2em;">
+        <p>
+          The {@link LzwBytesImplementation} class is the first reasonable
+          implementation of LZW compression.  It allows for the input
+          bytes containing fewer than eight significant bits.  It also
+          implements a variable-sized output code thus making is useful
+          for even small amounts of data.
+        </p>
+      </div>
+      <h2>Other Classes</h2>
+      <div style="margin-left: 2em;">
+        <p>
+          All other classes in this package were created as specialized
+          support packages for the implementation classes mentioned above.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>
