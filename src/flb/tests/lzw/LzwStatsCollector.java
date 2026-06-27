@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260126
@@ -11,10 +11,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
+ *
  *
  ***************************************************************************
  */
@@ -319,7 +319,7 @@ public class LzwStatsCollector extends TestCase
     }
     protected void pubStats(List<Byte> bytes, String idStr, boolean isStr)
     {
-        boolean showProg = true;
+        final boolean showProg = false;
         //StringBuilder buff = new StringBuilder();
         //buff.append(idStr);
         announceLen(idStr, bytes.size());
@@ -336,6 +336,7 @@ public class LzwStatsCollector extends TestCase
             System.out.print(".");
         }
         pubImpStats(bytes, 8, 12, isStr);
+        pubImpStats(bytes, 8, 12, isStr, 9);
         if (isStr && flb.compression.LzwBytes.isInputCompatibleList(bytes, 7))
         {
             for (int i = 12; i > 10; --i)
@@ -346,6 +347,7 @@ public class LzwStatsCollector extends TestCase
                 }
                 pubImpStats(bytes, 7, i, isStr);
             }
+            pubImpStats(bytes, 7, 12, isStr, 8);
         }
         if (showProg)
         {
@@ -434,12 +436,21 @@ public class LzwStatsCollector extends TestCase
     protected boolean pubImpStats(
         List<Byte> bytesIn, int inBitCnt, int maxCodeBitCnt, boolean isStr)
     {
+        return pubImpStats(bytesIn, inBitCnt, maxCodeBitCnt, isStr, 0);
+    }
+
+    protected boolean pubImpStats(
+        List<Byte> bytesIn, int inBitCnt,
+        int maxCodeBitCnt, boolean isStr, int minCodeBitCnt)
+    {
         StringBuilder buff = new StringBuilder();
         buff.append("LzwImp_");
         buff.append(Integer.toString(inBitCnt));
         buff.append("_");
+        buff.append(Integer.toString(minCodeBitCnt));
+        buff.append("_");
         buff.append(Integer.toString(maxCodeBitCnt));
-        
+
         startTest(buff.toString() + "_1");
 
         flb.compression.old.LzwBytesImplementation lzwBytes1 =
@@ -464,11 +475,11 @@ public class LzwStatsCollector extends TestCase
                 bytesIn, compList, decList, compResetCnt, decResetCnt,
                 execTime, compData);
         endTest();
-        
+
         startTest(buff.toString() + "_2");
 
         flb.compression.LzwBytes lzwBytes2 =
-            new flb.compression.LzwBytes(inBitCnt, maxCodeBitCnt);
+            new flb.compression.LzwBytes(inBitCnt, maxCodeBitCnt, minCodeBitCnt);
 
         compData =
             new CompressionData(
@@ -527,5 +538,5 @@ public class LzwStatsCollector extends TestCase
         String ext = parts[parts.length - 1].toLowerCase();
         return TEXT_FILE_EXTS.contains(ext);
     } /* isTextFileName */
-    
+
 }

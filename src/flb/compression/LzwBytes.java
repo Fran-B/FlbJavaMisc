@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260108
@@ -11,10 +11,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
+ *
  *
  ***************************************************************************
  */
@@ -82,7 +82,7 @@ import flb.util.Formatting;
  * nearly as large as an integer they will be sequentially packed into the
  * bytes output by the {@code compress()} methods.  The method used for this
  * "packing" is custom to this implementation.  Therefore, the
- * 
+ *
  * {@code decompress()} methods expect the provided bytes to exactly match
  * the internal packing scheme.  Said packing and unpacking is handled using
  * implementation instances of {@link AbstractCompressionIo}.
@@ -103,6 +103,7 @@ public class LzwBytes
     private static final boolean DBG_DO_DUMP = false;
     private static final boolean DBG_DECOMP = false;
 
+    /* *** static functions ************************************************/
     /*
      * This implementation expects the following:
      *   - Input = Byte
@@ -137,13 +138,15 @@ public class LzwBytes
      */
     protected static final LongFunction<Byte> mLongpToOutput =
        (r) -> Byte.valueOf((byte)r);
-    /* *** end functions ***************************************************/
+    /* *** end static functions ********************************************/
 
 
     /** Number of significant bits in an input value */
     protected final int mInputBitCount;
     /** Maximum number of bits allowed in a "compression code" value. */
     protected final int mMaxCodeBitCount;
+    /** Minimum number of bits allowed in a "compression code" value. */
+    protected final int mMinCodeBitCount;
     /**
      * Used to count the number of dictionary resets during
      * compress/decompress calls.
@@ -151,9 +154,10 @@ public class LzwBytes
     protected int mResetCount = 0;
 
     /**
-     * Constructor for class LzwBytes
+     * Minimum constructor for class LzwBytes assumes the minimum working
+     * value bit count equals the input bit count.
      *
-     * The inputBitCount must be greater than zero and the maxCodeBitCount
+     * The inputBitCount must be greater than one and the maxCodeBitCount
      * must be one less than the size of an Integer.  Furthermore,
      * inputBitCount must be less than maxCodeBitCount.
      *
@@ -170,29 +174,60 @@ public class LzwBytes
     public LzwBytes(int inputBitCount, int maxCodeBitCount)
         throws IllegalArgumentException
     {
+        this(inputBitCount, maxCodeBitCount, 0);
+    } /* LzwBytes */
+
+    /**
+     * Full constructor for class LzwBytes allows the minimum working
+     * value bit count to be greater than the input bit count.
+     *
+     * The inputBitCount must be greater than one and the maxCodeBitCount
+     * must be one less than the size of an Integer.  Furthermore,
+     * inputBitCount must be less than maxCodeBitCount.
+     *
+     * @param inputBitCount Number of significant bits in each input byte.
+     *
+     * @param maxCodeBitCount Maximum number of bits allowed in a
+     *      compression code (working value).
+     *
+     * @param minCodeBitCount Minimum number of bits allowed in a
+     *      compression code (working value).  Using zero, or less, will
+     *      cause {@code inputBitCount} to be used.
+     *
+     * @throws IllegalArgumentException When the given counts do not make
+     *      sense.
+     *
+     ***********************************************************************
+     */
+    public LzwBytes(
+        int inputBitCount, int maxCodeBitCount, int minCodeBitCount)
+        throws IllegalArgumentException
+    {
         mInputBitCount = inputBitCount;
         mMaxCodeBitCount = maxCodeBitCount;
+        mMinCodeBitCount =
+            (0 >= minCodeBitCount) ? mInputBitCount : minCodeBitCount;
 
-        if (0 >= inputBitCount)
+        if (1 >= mInputBitCount)
         {
             throw new IllegalArgumentException(
                 "Invalid input bit count ("
-                + Integer.toString(inputBitCount)
+                + Integer.toString(mInputBitCount)
                 + ")");
         }
-        if (MAX_IN_BIT_COUNT < inputBitCount)
+        if (MAX_IN_BIT_COUNT < mInputBitCount)
         {
             throw new IllegalArgumentException(
                 "Illegal input bit count of "
-                + Integer.toString(inputBitCount)
+                + Integer.toString(mInputBitCount)
                 + " exceeds the allowed maximum of "
                 + Integer.toString(MAX_IN_BIT_COUNT));
         }
-        if (MAX_CODE_BIT_COUNT < maxCodeBitCount)
+        if (MAX_CODE_BIT_COUNT < mMaxCodeBitCount)
         {
             throw new IllegalArgumentException(
                 "Illegal maximum code bit count of "
-                + Integer.toString(maxCodeBitCount)
+                + Integer.toString(mMaxCodeBitCount)
                 + " exceeds the allowed maximum of "
                 + Integer.toString(MAX_CODE_BIT_COUNT));
         }
@@ -204,10 +239,14 @@ public class LzwBytes
                 + " must be less than the maximum code bit count of "
                 + Integer.toString(mMaxCodeBitCount));
         }
-        /*
-        mSizeIncAccum =
-            new LzwSizeIncAccum(mInputBitCount, mMaxCodeBitCount, true);
-        */
+        if (mMinCodeBitCount < mInputBitCount)
+        {
+            throw new IllegalArgumentException(
+                "Illegal minimum code bit count of "
+                + Integer.toString(mMinCodeBitCount)
+                + " must not be less than the input bit count of "
+                + Integer.toString(mInputBitCount));
+        }
     } /* LzwBytes */
 
     /**
@@ -235,6 +274,18 @@ public class LzwBytes
     }
 
     /**
+     * Gets the minimum number of bits allowed in a compression code.
+     *
+     * @return Minimum number of bits allowed in a compression code.
+     *
+     ***********************************************************************
+     */
+    public int getMinCodeBitCount()
+    {
+        return mMinCodeBitCount;
+    }
+
+    /**
      * Gets the number of times the dictionary was reset during last
      * previous call of a {@code compress()} or {@code decompress()}
      * method.
@@ -252,7 +303,7 @@ public class LzwBytes
 
     /**
      * Compress the content of an {@link InputStream} to an
-     * 
+     *
      * {@link OutputStream}
      *
      * @param input {@link InputStream} to compress.
@@ -279,17 +330,7 @@ public class LzwBytes
             inSupplier.andThenWhenPositive(intpToIntObj);
 
         compress(ioSupplier, outConsumer);
-        /*
-        CompressionIo<Integer, Byte> io =
-            new CompressionIo<>(
-                ioSupplier, outConsumer, mWorkingToLongp,
-                mMaxCodeBitCount, mInputBitCount,
-                mLongpToOutput, Byte.SIZE);
-        LzwCompressionDictionary<Integer> dictionary =
-            new LzwCompressionDictionary<>(mInputBitCount, mLongpToWorking);
 
-        compress(io, dictionary);
-        //*/
     } /* compress */
 
     /** @todo protected List<Byte> compress(InputStream input) */
@@ -314,25 +355,7 @@ public class LzwBytes
             new SupplyFromIterator<>(input.iterator());
         Supplier<Integer> ioSupplier =
             inSupplier.andThenWhenNotNull(mInputToWorking);
-        /*
-        CompressionIo<Integer, Byte> io =
-            new CompressionIo<>(
-                ioSupplier, outputConsumer, mWorkingToLongp,
-                mMaxCodeBitCount, mInputBitCount,
-                mLongpToOutput, Byte.SIZE);
-        LzwCompressionDictionary<Integer> dictionary =
-            new LzwCompressionDictionary<>(mInputBitCount, mLongpToWorking);
 
-        compress(io, dictionary);
-        if (DBG_COMP)
-        {
-            System.out.println(
-                "Compress returning "
-                + Integer.toString(outputConsumer.getSize())
-                + " bytes.");
-        }
-        return outputConsumer.getList();
-        */
         return compress(ioSupplier);
     } /* compress */
 
@@ -381,11 +404,9 @@ public class LzwBytes
         CompressionIo<Integer, Byte> io =
             new CompressionIo<>(
                 inSupplier, outConsumer, mWorkingToLongp,
-                mMaxCodeBitCount, mInputBitCount,
+                mMaxCodeBitCount, mMinCodeBitCount,
                 mLongpToOutput, Byte.SIZE);
-        LzwCompressionDictionary<Integer> dictionary =
-            new LzwCompressionDictionary<>(mInputBitCount, mLongpToWorking);
-        compress(io, dictionary);
+        compress(io, createCompressionDictionary());
     } /* compress */
 
     /**
@@ -502,8 +523,61 @@ public class LzwBytes
     } /* compress */
 
     /**
+     * Creates an {@link LzwCompressionDictionary} for {@link Integer}
+     * instances compatible with this compression instance.
+     *
+     * <p>
+     *
+     * This method exists to allow specialized child implmentations the
+     * ability to create specialized dictionary for use by this compression
+     * algorithm. The default implementation creates a dictionary
+     * initialized for all possible input values from zero to the maximum
+     * unsigned value that can be represented in {@link #mInputBitCount}
+     * bits.
+     *
+     * </p>
+     *
+     * @return an {@link LzwCompressionDictionary} for {@link Integer}
+     *      instances compatible with this compression instance.
+     *
+     ***********************************************************************
+     */
+    protected LzwCompressionDictionary<Integer> createCompressionDictionary()
+    {
+        return new LzwCompressionDictionary<Integer>(
+            mInputBitCount, mLongpToWorking);
+    }
+
+    /**
+     * Creates an {@link LzwDecompressionDictionary} for {@link Integer}
+     * instances compatible with this decompression instance.
+     *
+     * <p>
+     *
+     * This method exists to allow specialized child implmentations the
+     * ability to create specialized dictionary for use by this
+     * decompression algorithm. The default implementation creates a
+     * dictionary initialized for all possible input values from zero to the
+     * maximum unsigned value that can be represented in {@link
+     * #mInputBitCount} bits.
+     *
+     * </p>
+     *
+     * @return an {@link LzwDecompressionDictionary} for {@link Integer}
+     *      instances compatible with this decompression instance.
+     *
+     ***********************************************************************
+     */
+    protected LzwDecompressionDictionary<Integer>
+        createDecompressionDictionary()
+    {
+        return new LzwDecompressionDictionary<Integer>(
+            mInputBitCount, mLongpToWorking);
+    }
+
+    /**
      * Decompress the content of an {@link InputStream} to an
-     * 
+     *
      * {@link OutputStream}
      *
      * @param input {@link InputStream} to decompress.
@@ -530,18 +604,7 @@ public class LzwBytes
             inSupplier.andThenWhenPositive(intpToByteObj);
 
         decompress(ioSupplier, outConsumer);
-        /*
-        DecompressionIo<Byte, Integer, Byte> io =
-            new DecompressionIo<>(
-                ioSupplier, outConsumer, mWorkingToOutput,
-                mMaxCodeBitCount, mInputBitCount,
-                mLongpToWorking, Byte.SIZE);
-        LzwDecompressionDictionary<Integer> dictionary =
-            new LzwDecompressionDictionary<>(mInputBitCount, mLongpToWorking);
 
-        decompress(io, dictionary);
-        */
-        
     } /* decompress */
 
     /** @todo List<public Byte> decompress(InputStream input) */
@@ -566,25 +629,7 @@ public class LzwBytes
         //ConsumerIntoList<Byte> outputConsumer = new ConsumerIntoList<>();
         SupplyFromIterator<Byte> inSupplier =
             new SupplyFromIterator<>(compressed.iterator());
-        /*
-        DecompressionIo<Byte, Integer, Byte> io =
-            new DecompressionIo<>(
-                inSupplier, outputConsumer, mWorkingToOutput,
-                mMaxCodeBitCount, mInputBitCount,
-                mLongpToWorking, Byte.SIZE);
-        LzwDecompressionDictionary<Integer> dictionary =
-            new LzwDecompressionDictionary<>(mInputBitCount, mLongpToWorking);
 
-        decompress(io, dictionary);
-        if (DBG_DECOMP)
-        {
-            System.out.println(
-                "Decompress returning "
-                + Integer.toString(outputConsumer.getSize())
-                + " bytes.");
-        }
-        return outputConsumer.getList();
-        */
         return decompress(inSupplier);
     } /* decompress */
 
@@ -634,12 +679,9 @@ public class LzwBytes
         DecompressionIo<Byte, Integer, Byte> io =
             new DecompressionIo<>(
                 inSupplier, outConsumer, mWorkingToOutput,
-                mMaxCodeBitCount, mInputBitCount,
+                mMaxCodeBitCount, mMinCodeBitCount,
                 mLongpToWorking, Byte.SIZE);
-        LzwDecompressionDictionary<Integer> dictionary =
-            new LzwDecompressionDictionary<>(mInputBitCount, mLongpToWorking);
-
-        decompress(io, dictionary);
+        decompress(io, createDecompressionDictionary());
     } /* decompress */
 
     /**
@@ -648,7 +690,7 @@ public class LzwBytes
      *
      * Decompressed results are also delivered to the given I/O instance.
      *
-     * @param io {@link DecompressionIo} instance to use for both input and 
+     * @param io {@link DecompressionIo} instance to use for both input and
      *      output.
      *
      * @param dictionary {@link LzwDecompressionDictionary} to use during
@@ -663,17 +705,6 @@ public class LzwBytes
         LzwDecompressionDictionary<Integer> dictionary)
         throws NullPointerException
     {
-        /*
-        final int RESET_DICT_CODE =
-            LzwSizeIncAccum.getStepDictCode(mMaxCodeBitCount);
-
-        LzwDecompressionDictionary<Byte, Integer> dictionary =
-            new LzwDecompressionDictionary<>(mInputBitCount, mBigIntConverter);
-        List<Integer> input = unpackCompressionCodes(compressed);
-
-        List<Byte> prev = new LinkedList<Byte>();
-        List<Byte> output = new LinkedList<Byte>();
-        //*/
         List<Integer> prev = new LinkedList<>();
         List<Integer> output = new LinkedList<>();
 

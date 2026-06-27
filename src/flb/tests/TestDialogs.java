@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240707
@@ -11,10 +11,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
+ *
  *
  ***************************************************************************
  */
@@ -105,14 +105,14 @@ public class TestDialogs extends JFrame
 {
     private static enum TestCat
     {
-        ascii, data, doc, enc, gui, print, prog, seq, util,
+        ascii, compression, data, doc, enc, gui, print, prog, seq, util,
         other
         ;
     };
 
     private static enum DialogSelectEnum
     {
-        AsciiContentTest            (TestCat.other, true),
+        AsciiContentTest            (TestCat.ascii, true),
         SimplePlainTextDocFormatterTest (TestCat.doc, true),
         PlainTextPageDimsReport     (TestCat.doc,   false),
         PlainTextPrinterTestPage    (TestCat.print, false),
@@ -132,12 +132,12 @@ public class TestDialogs extends JFrame
         TestDocEnc                  (TestCat.other, false),
         TestLongShift               (TestCat.other, false),
         TestFormatting              (TestCat.util,  true),
-        TestLzwBytes                (TestCat.other,  false),
-        TestOldLzwBytes             (TestCat.other,  false),
-        //TestLzwString               (TestCat.util,  false),
+        TestLzwBytes                (TestCat.compression,  false),
+        TestOldLzwBytes             (TestCat.compression,  false),
+        //TestLzwString               (TestCat.compression,  false),
         TestReorder                 (TestCat.enc,   true),
         TestRotations               (TestCat.enc,   true),
-        CollectLzwStats             (TestCat.other, false)
+        CollectLzwStats             (TestCat.compression, false)
         ,AllPassFail                (TestCat.other, true)
         ,Temp                       (TestCat.other, false)
         ;
@@ -303,7 +303,7 @@ public class TestDialogs extends JFrame
             JMenu thisMenu = catMenuMap.get(thisVal.getCategory());
             thisMenu.add(thisItem);
             thisMenu.setEnabled(true);
-            
+
             thisItem.addActionListener(theListener);
             thisItem.addItemListener(theListener);
         }
@@ -402,7 +402,7 @@ public class TestDialogs extends JFrame
             announceAction("menuSelected");
             makeSelection();
         }
-        
+
     } /* class ActionMenuListener */
 
     protected void testSelectedDialog()
@@ -775,7 +775,7 @@ public class TestDialogs extends JFrame
             this, buff.toString(), "Result", JOptionPane.INFORMATION_MESSAGE);
 
     } /* doPwdPrompt */
-    
+
     protected void setIntLen()
     {
         int i = 1;
@@ -789,11 +789,11 @@ public class TestDialogs extends JFrame
         mIntLen = len;
 
     } /* setIntLen */
-    
+
     protected void doIntLenCheck()
     {
         setIntLen();
-        
+
         JOptionPane.showMessageDialog(
             this, Integer.toString(mIntLen), "Result", JOptionPane.INFORMATION_MESSAGE);
     } /* doIntLenCheck */
@@ -820,7 +820,7 @@ public class TestDialogs extends JFrame
         successStr = Boolean.toString(success);
 
         result.append("\nPass = " + successStr + "\n");
- 
+
         JOptionPane.showMessageDialog(
             this, result.toString(), "Result", JOptionPane.INFORMATION_MESSAGE);
     } /* doTestLzwString */
@@ -883,7 +883,7 @@ public class TestDialogs extends JFrame
             {
                 // browse for file
                 int retVal = mFileChooser.showOpenDialog(this);
-                
+
                 if (JFileChooser.APPROVE_OPTION == retVal)
                 {
                     File theFile = mFileChooser.getSelectedFile();
@@ -952,7 +952,7 @@ public class TestDialogs extends JFrame
 
                 mFileChooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
                 int retVal = JFileChooser.APPROVE_OPTION;
- 
+
                 do
                 {
                     retVal = mFileChooser.showOpenDialog(this);
@@ -987,7 +987,7 @@ public class TestDialogs extends JFrame
             {
                 // browse for file
                 int retVal = mFileChooser.showOpenDialog(this);
-                
+
                 if (JFileChooser.APPROVE_OPTION == retVal)
                 {
                     File theFile = mFileChooser.getSelectedFile();
@@ -1030,7 +1030,7 @@ public class TestDialogs extends JFrame
             {
                 // browse for file
                 int retVal = mFileChooser.showOpenDialog(this);
-                
+
                 if (JFileChooser.APPROVE_OPTION == retVal)
                 {
                     File theFile = mFileChooser.getSelectedFile();
@@ -1068,7 +1068,7 @@ public class TestDialogs extends JFrame
         {
             // browse for file
             int retVal = mFileChooser.showOpenDialog(this);
-            
+
             if (JFileChooser.APPROVE_OPTION == retVal)
             {
                 File theFile = mFileChooser.getSelectedFile();
@@ -1374,9 +1374,9 @@ public class TestDialogs extends JFrame
 
         JOptionPane.showMessageDialog(
             this, buff.toString(), "Result", JOptionPane.INFORMATION_MESSAGE);
-        
+
     } /* doLongShiftCheck */
-    
+
     protected void doGenPrimes()
     {
         StringWriter writer = new StringWriter();
@@ -1399,7 +1399,7 @@ public class TestDialogs extends JFrame
 
     } /* doGenPrimes */
 
-    /** 
+    /**
      * Standard test case method using separate StringWriter for user
      * feedback.
      *

@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260213
@@ -11,10 +11,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
+ *
  *
  ***************************************************************************
  */
@@ -136,7 +136,27 @@ public class LzwNibbles extends LzwBytes
      */
     public LzwNibbles(int maxCodeBitCount)
     {
-        super(4, maxCodeBitCount);
+        this(maxCodeBitCount, 0);
+    } /* LzwNibbles */
+
+    /**
+     * Constructor for class LzwNibbles that accepts a maximum code bit
+     * count.
+     *
+     * Creates an object with no special pre-existing dictionary entries
+     * using given maximum, and minimum, code bit counts.
+     *
+     * @param maxCodeBitCount Maximum number of bits allowed in compression
+     *      code.
+     *
+     * @param minCodeBitCount Minimum number of bits allowed in compression
+     *      code.  Zero, or less, indicates four.
+     *
+     ***********************************************************************
+     */
+    public LzwNibbles(int maxCodeBitCount, int minCodeBitCount)
+    {
+        super(4, maxCodeBitCount, minCodeBitCount);
     } /* LzwNibbles */
 
     /**
@@ -151,14 +171,7 @@ public class LzwNibbles extends LzwBytes
             new NibbleSupplier<>(inSupplier, 2);
         Supplier<Integer> ioSupplier =
             nibbleSupplier.andThenWhenNotNull(mInputToWorking);
-        CompressionIo<Integer, Byte> io =
-            new CompressionIo<>(
-                ioSupplier, outConsumer, mWorkingToLongp,
-                mMaxCodeBitCount, mInputBitCount,
-                mLongpToOutput, Byte.SIZE);
-        LzwCompressionDictionary<Integer> dictionary =
-            new LzwCompressionDictionary<>(mInputBitCount, mLongpToWorking);
-        compress(io, dictionary);
+        super.compress(ioSupplier, outConsumer);
     } /* compress */
 
     /**
@@ -178,15 +191,7 @@ public class LzwNibbles extends LzwBytes
     {
         NibbleConsumer<Byte, Byte> ioConsumer =
             new NibbleConsumer<>(outConsumer, mLongpToByte, 2);
-        DecompressionIo<Byte, Integer, Byte> io =
-            new DecompressionIo<>(
-                inSupplier, ioConsumer, mWorkingToOutput,
-                mMaxCodeBitCount, mInputBitCount,
-                mLongpToWorking, Byte.SIZE);
-        LzwDecompressionDictionary<Integer> dictionary =
-            new LzwDecompressionDictionary<>(mInputBitCount, mLongpToWorking);
-
-        decompress(io, dictionary);
+        super.decompress(inSupplier, ioConsumer);
     } /* decompress */
 
 }

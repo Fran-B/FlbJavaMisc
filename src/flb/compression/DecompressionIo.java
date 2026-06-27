@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260206
@@ -11,10 +11,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
+ *
  *
  ***************************************************************************
  */
@@ -43,17 +43,20 @@ import flb.util.DebugOutMgr;
 /**
  * I/O object for use by a decompression method implementation.
  *
- * The implementation interacts with this object is in terms of what is
- * called a "working value" to be used by the implemented algorithm.  This
- * object takes care of all conversions needed between actual input and
- * output values.
+ * The implementation must interact with this object in terms of what is
+ * called a "working value" to be used by the implemented "decompression"
+ * algorithm.  This object takes care of all conversions needed between
+ * actual input and output values.
+ *
+ * Thus the generated output values are expected to be compatible with the
+ * input expected by an instance of the {@link DecompressionIo} class.
  *
  * This object satisfies the generic I/O needs for a decompression algorthm.
  * Those are:
  *
  * <ul>
  *   <li>
- *     {@link #getNext} method supplies "working value" objects with a
+ *     {@link #getNext} method supplies "working value" objects containing a
  *     varying number of significant bits to be used as input to the
  *     process.
  *     <ul>
@@ -70,24 +73,25 @@ import flb.util.DebugOutMgr;
  *     {@link #put} method that accepts a "working value" for output.
  *   </li>
  *   <li>
- *     {@link reset} method that resets the number of significant bits in an
+ *     {@link reset} method resets the number of significant bits in an
  *     input "working value" back to its minimum.
  *   </li>
  * </ul>
  *
  * <p>
  *
- * The {@link #getNext} implementation gets values from the input 
- * 
+ * The {@link #getNext} implementation gets values from the input
+ *
  * {@link Supplier} provided to the constructor.  That implementation is
  * expected to return {@code null} when the "supply" is exhausted.
  *
  * Values from said input {@link Supplier} are unpacked into the correct
  * number of significant bits in an input "working value".  The resulting
- * values are then checked, and when they represent a "need to increment",
- * the value is discarded and the number of significant input bits is
- * incremented.  Then more values are input until a "usable" "working value"
- * is obtained and returned.
+ * values are then checked, and when they represent a "need to increment"
+ * the number of significant bint in an input value, the value is discarded
+ * and the number of significant input bits is incremented.  Then more
+ * values are input until a "usable" "working value" is obtained and
+ * returned.
  *
  * When a maximum "working value" is found, it is returned in order to
  * signal the decompression process that a "reset" is needed.  The
@@ -97,7 +101,7 @@ import flb.util.DebugOutMgr;
  * </p><p>
  *
  * The {@link #put} method is significantly simpler in that it just passes
- * the given "working value" to a "working to output" transformation 
+ * the given "working value" to a "working to output" transformation
  *
  * {@link Function}, provided during construction, and passes the value
  * returned from that to the output {@link Consumer} also provided during
@@ -116,20 +120,22 @@ import flb.util.DebugOutMgr;
  *     There is a maximum "working value" bit count that is supplied during
  *     construction.  The {@link #getNext} method will return said maximum
  *     value when the decompression algorithm needs to perform a "process
- *     reset".  Said "process" must also call the {@link #reset} method of
- *     this instance.
+ *     reset".  Said "process reset" must also call the {@link #reset}
+ *     method of this instance in order to return the number of significant
+ *     bits in an input working value back to ites minimum.
  *   </li>
  *   <li>
- *     The number of significant bits in each output "working value" 
+ *     The number of significant bits in each output "working value"
  *     is fixed by the "working value to output" transform function
  *     supplied during construction.
  *   </li>
  *   <li>
  *     The {@link reset} method will set the number of significant bits in
- *     an input "working value" back to the minimum.
+ *     an input "working value" back to its minimum that was supplied during
+ *     construction.
  *   </li>
  * </ul>
- * 
+ *
  * <p>
  *
  * The {@link #getNext} implementation allows the input side of the
@@ -162,6 +168,8 @@ import flb.util.DebugOutMgr;
  * @param <T> Numeric type of algorithm input values.
  * @param <V> Numeric type of the "working value".
  * @param <R> Type of value consumed by the output.
+ *
+ * @see CompressionIo
  *
  ***************************************************************************
  */

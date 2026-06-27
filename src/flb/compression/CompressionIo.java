@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260206
@@ -11,10 +11,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
+ *
  *
  ***************************************************************************
  */
@@ -44,10 +44,13 @@ import flb.util.Formatting;
 /**
  * I/O object for use by a compression method implementation.
  *
- * The implementation interacts with this object is in terms of what is
- * called a "working value" to be used by the implemented algorithm.  This
- * object takes care of all conversions needed between actual input and
- * output values.
+ * The implementation must interact with this object in terms of what is
+ * called a "working value" to be used by the implemented "compression"
+ * algorithm.  This object takes care of all conversions needed between actual
+ * input and output values.
+ *
+ * Thus the generated output values are expected to be compatible with the
+ * input expected by an instance of the {@link DecompressionIo} class.
  *
  * This object satisfies the generic I/O needs for a compression algorthm.
  * Those are:
@@ -75,20 +78,24 @@ import flb.util.Formatting;
  * the input {@link Supplier} provided to the constructor.  That
  * implementation is expected to return {@code null} when the "supply" is
  * exhausted.  Any operations needed to convert a compression input value
- * into a "working value" are expected to be handled within the given
+ * into a "working value" are expected to be handled within the given input
  *
  * {@link Supplier}.
  *
  * </p><p>
  *
  * The {@link #put} method is more complex in that it needs to eliminate all
- * insignificant high-order bits in a "working value" and "pack" the
+ * insignificant high-order bits in a "working value" and "pack" those
  * significant bits into an output value before passing it to the output
  * {@link Consumer} provided to the constructor.  Said "packing" is done using
- * a primitive long value
- * and the result, containing only the fixed number
- * of output bits, is passed through a {@link LongFunction} and that result
- * is passed to the output {@link Consumer}.
+ * a primitive long value and the result, containing only the fixed number of
+ * output bits, is passed through a {@link LongFunction} and that result is
+ * passed to the output {@link Consumer}.  There is no restriction on the
+ * number of bits in an output value.  The output value often contains fewer
+ * bits than a working value so there are times when a single call to the
+ * {@link #put} method will produce more that one value to the output
+ *
+ * {@link Comsumer}.
  *
  * The following "output" rules apply:
  * </p>
@@ -102,15 +109,16 @@ import flb.util.Formatting;
  *   </li>
  *   <li>
  *     The number of significant bits in an output "working value" starts
- *     out at a minimum that is normally equal to the number of significant
+ *     out at a minimum that is usually equal to the number of significant
  *     bits in the values returned by the {@link getNext} function.
  *   </li>
  *   <li>
- *     When {@link put} is passed a value larger than, or equal to, the
- *     maximum allowed by the current number of significant bits, the
- *     current maximum representable value is output and the number of
- *     significant output bits is increased by one until there are enough
- *     output bits available to safely represent the value.
+ *     When {@link put} is passed a value requiring a bit-count larger than,
+ *     or equal to, the maximum allowed by the current number of significant
+ *     bits in a working value, the current maximum representable value is
+ *     output and the number of significant output bits is increased by one
+ *     until there are enough output bits available to safely represent the
+ *     value.
  *   </li>
  *   <li>
  *     There is a maximum "working value" bit count that is supplied during
@@ -124,10 +132,10 @@ import flb.util.Formatting;
  *     The {@link reset} method will output the maximum "working value" as a
  *     signal to the decompression logic that the "reset" has occurred.
  *     Then it will reset the number of significant output bits back to the
- *     minimum.
+ *     specified minimum.
  *   </li>
  * </ul>
- * 
+ *
  * <p>
  *
  * The input side of the decompression input must track the compression
@@ -157,6 +165,7 @@ import flb.util.Formatting;
  * @param <V> Numeric type of a "working value".
  * @param <R> Type of value consumed by the output.
  *
+ * @see DecompressionIo
  *
  ***************************************************************************
  */
@@ -193,7 +202,7 @@ public class CompressionIo<V extends Number, R>
      * @param longToOutput {@link LongFunction} for converting primitive
      *      long values into output type objects.
      *
-     * @param outputBitCount Number of bits an output value is able to 
+     * @param outputBitCount Number of bits an output value is able to
      *      contain.
      *
      * @throws NullPointerException When a parameter is null.
@@ -338,7 +347,7 @@ public class CompressionIo<V extends Number, R>
         signalAndIncrementBitCount();
         // bit count is now too high; reset it
         mOutputTransformer.setBitCountInput(mMinWorkingBitCount);
-        
+
     } /* reset */
 
     /**

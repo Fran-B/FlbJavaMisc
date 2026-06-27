@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260525
@@ -11,10 +11,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
+ *
  *
  ***************************************************************************
  */
@@ -123,15 +123,24 @@ public class LzwBytesTestCase extends TestCase
 
     private static class LzwImpTestConfig
     {
-        public final int mInputBitCount;
-        public final int mMaxCodeBitCount;
+        private final int mInputBitCount;
+        private final int mMaxCodeBitCount;
+        private final int mMinCodeBitCount;
         public final String mExpExceptMsg;
 
         public LzwImpTestConfig(
             int inputBitCount, int maxCodeBitCount, String expExceptMsg)
         {
+            this(inputBitCount, maxCodeBitCount, expExceptMsg, inputBitCount);
+        }
+
+        public LzwImpTestConfig(
+            int inputBitCount, int maxCodeBitCount, String expExceptMsg,
+            int minCodeBitCount)
+        {
             mInputBitCount = inputBitCount;
             mMaxCodeBitCount = maxCodeBitCount;
+            mMinCodeBitCount = minCodeBitCount;
             mExpExceptMsg = expExceptMsg;
         }
         public boolean requiresAscii()
@@ -145,6 +154,35 @@ public class LzwBytesTestCase extends TestCase
         public boolean isExceptExpected()
         {
             return (null != mExpExceptMsg) && !mExpExceptMsg.isEmpty();
+        }
+        public String getLzwIdStr()
+        {
+            StringBuilder buff = new StringBuilder("_");
+
+            buff.append(Formatting.zeroPfxNumStr(2, mInputBitCount));
+            buff.append("_");
+            buff.append(Formatting.zeroPfxNumStr(2, mMinCodeBitCount));
+            buff.append("_");
+            buff.append(Formatting.zeroPfxNumStr(2, mMaxCodeBitCount));
+
+            return buff.toString();
+        }
+
+        public LzwBytes createLzw()
+        {
+            return createLzw(false);
+        }
+
+        public LzwBytes createLzw(boolean doNibbles)
+        {
+            LzwBytes result =
+                doNibbles
+                ? new flb.compression.LzwNibbles(
+                    mMaxCodeBitCount, mMinCodeBitCount)
+                : new flb.compression.LzwBytes(
+                      mInputBitCount, mMaxCodeBitCount, mMinCodeBitCount)
+                      ;
+            return result;
         }
     }; /* class LzwImpTestConfig */
 
@@ -162,7 +200,7 @@ public class LzwBytesTestCase extends TestCase
             mBytesIn = (null == bytesIn) ? DEFAULT_BYTE_LIST : bytesIn;
             mCaseName =
                 ((null == tcName) || tcName.isEmpty())
-                ? "SpecialImp" + getImpNameId(mInputBitCount, mMaxCodeBitCount)
+                ? "SpecialImp" + getLzwIdStr()
                 : tcName;
             mIsAsciiCompatible = isAsciiCompatibleList(mBytesIn);
             pubNotAscii(mIsAsciiCompatible, "SP-Case", mCaseName);
@@ -218,7 +256,7 @@ public class LzwBytesTestCase extends TestCase
     public LzwBytesTestCase(Writer writer)
     {
         super(new IndentationMgr(), writer, true);
-        
+
     } /* LzwBytesTestCase */
 
     /**
@@ -350,7 +388,7 @@ public class LzwBytesTestCase extends TestCase
      *
      * All String and Byte-list inputs are tested with all of these test
      * case setups with inputBitCount greater than 6;
-     * 
+     *
      * {@link #addSpecialTestCase(int,int)} will be called when less than 6
      * input bits are specified.
      *
@@ -374,7 +412,7 @@ public class LzwBytesTestCase extends TestCase
     }
 
     /**
-     * Adds a test setup that uses a given pair of bit counts that are
+     * Adds a test setup that uses a given pair of bit counts that
      * may not be valid.
      *
      * All String and Byte-list inputs are tested with all of these test
@@ -394,9 +432,16 @@ public class LzwBytesTestCase extends TestCase
     public void addTestCase(
         int inputBitCount, int maxCodeBitCount, String expExceptMsg)
     {
+        addTestCase(inputBitCount, maxCodeBitCount, expExceptMsg, 0);
+    }
+
+    public void addTestCase(
+        int inputBitCount, int maxCodeBitCount, String expExceptMsg,
+            int minCodeBitCount)
+    {
         LzwImpTestConfig testCfg =
             new LzwImpTestConfig(
-                inputBitCount, maxCodeBitCount, expExceptMsg);
+                inputBitCount, maxCodeBitCount, expExceptMsg, minCodeBitCount);
         if (testCfg.isExceptExpected())
         {
             mLzwExceptDefs.add(testCfg);
@@ -481,7 +526,14 @@ public class LzwBytesTestCase extends TestCase
     {
         for (int i = 8; i <= 12; ++i)
         {
-            addTestCase(7, i);
+            if (12 == i)
+            {
+                addTestCase(7, i, null, 8);
+            }
+            else
+            {
+                addTestCase(7, i);
+            }
         }
     }
 
@@ -495,6 +547,7 @@ public class LzwBytesTestCase extends TestCase
     public void setupNoexceptByteSizeTests()
     {
         addTestCase(8, 12);
+        addTestCase(8, 12, null, 9);
     }
 
     /**
@@ -531,6 +584,16 @@ public class LzwBytesTestCase extends TestCase
             7, 6,
             "Illegal setup: the input bit count of 7"
             + " must be less than the maximum code bit count of 6");
+        addTestCase(
+            8, 12,
+            "Illegal minimum code bit count of 7"
+            + " must not be less than the input bit count of 8",
+            7);
+        addTestCase(
+            4, 12,
+            "Illegal minimum code bit count of 3"
+            + " must not be less than the input bit count of 4",
+            3);
     }
 
     /**
@@ -551,29 +614,6 @@ public class LzwBytesTestCase extends TestCase
     }
 
     /**
-     * Creates an implementation name identifier.
-     *
-     * @param inputBitCount Number of significant bits in each input byte.
-     *
-     * @param codeBitCount Maximum number of bits allowed in a
-     *      compression code.
-     *
-     * @return String "_" + inputBitCount + "_" + codeBitCount
-     *
-     ***********************************************************************
-     */
-    protected static String getImpNameId(int inputBitCount, int codeBitCount)
-    {
-        StringBuilder buff = new StringBuilder("_");
-
-        buff.append(Integer.toString(inputBitCount));
-        buff.append("_");
-        buff.append(Formatting.zeroPfxNumStr(2, codeBitCount));
-
-        return buff.toString();
-    }
-
-    /**
      * Creates an implementation name sequence prefix.
      *
      * @param inputBitCount Number of significant bits in each input byte.
@@ -585,36 +625,14 @@ public class LzwBytesTestCase extends TestCase
      *
      ***********************************************************************
      */
-    protected static String getImpNameSeqPfx(
-        int inputBitCount, int codeBitCount)
+    protected static String getImpNameSeqPfx(LzwImpTestConfig cfg)
     {
         StringBuilder buff = new StringBuilder(getNamePfx("Imp"));
 
-        buff.append(getImpNameId(inputBitCount, codeBitCount));
+        buff.append(cfg.getLzwIdStr());
 
         return buff.toString();
     }
-
-    /* *
-     * Creates an implementation name sequence prefix.
-     *
-     * @param inputBitCount Number of significant bits in each input byte.
-     *
-     * @param codeBitCount Maximum number of bits allowed in a
-     *      compression code.
-     *
-     * @return ? String {@link #getNamePfx}("Imp") + {@link #getImpNameId}
-     *
-     ***********************************************************************
-     * /
-    protected String getLzwImpNamePfx(int inputBitCnt, int codeBitCount)
-    {
-        StringBuilder buff = new StringBuilder(getNamePfx(""));
-
-        buff.append(getImpNameSequence(inputBitCnt, codeBitCount));
-
-        return buff.toString();
-    } /**/
 
     /**
      * Creates an "input string" argument for a test name.
@@ -695,49 +713,6 @@ public class LzwBytesTestCase extends TestCase
         return success;
     } /* runExceptTestCases */
 
-    /* *** Obsolete
-    protected boolean runOrigTests(String inputStr)
-    {
-        boolean success = true;
-        String namePfx = getNamePfx("-Orig");
-
-        startTest(namePfx + createInputStringTestNameArgument(inputStr));
-
-        List<Byte> byteList = CompactAscii.compactString(inputStr);
-        success &= checkOrigLzw(namePfx + "-compact", byteList);
-        byteList = AsciiMethods.strToByteList(inputStr);
-        success &= checkOrigLzw(namePfx + "-chars", byteList);
-        endTest();
-        return success;
-    } /* runOrigTests *** /
-
-    protected boolean runOrigTests(
-        String name, List<Byte> bytesIn)
-    {
-        String tcName = getNamePfx("-Orig-" + name);
-        return checkOrigLzw(tcName, bytesIn);
-    } /* runOrigTests *** /
-
-    public boolean checkOrigLzw(String name, List<Byte> bytesIn)
-    {
-        boolean success = true;
-
-        startTest(name);
-
-        List<Byte> compList = LzwBytes.compress(bytesIn);
-        int compResetCnt = LzwBytes.getResetCount();
-        List<Byte> decList = LzwBytes.decompress(compList);
-        int decResetCnt = LzwBytes.getResetCount();
-
-        success &= assertOkayResults(null, bytesIn, compList, decList);
-        success &= assertEq(
-            compResetCnt, decResetCnt, false, "reset counts c=d");
-
-        endTest();
-
-        return success;
-    } /* checkOrigLzw *** */
-
     protected boolean runImpTests(String inputStr)
     {
         boolean success = true;
@@ -776,7 +751,8 @@ public class LzwBytesTestCase extends TestCase
             if ((!cfg.isSpecial()) || (cfg.requiresAscii() && isAsciiList))
             {
                 success &=
-                    checkImpTestCase(namePfx, bytesIn, cfg, nibbleMaxCodesTested);
+                    checkImpTestCase(
+                        namePfx, bytesIn, cfg, nibbleMaxCodesTested);
             }
         }
         endTest();
@@ -788,10 +764,9 @@ public class LzwBytesTestCase extends TestCase
         Set<Integer> nibbleMaxCodesTested)
     {
         boolean success = true;
-        String tcName =
-            namePfx + getImpNameId(cfg.mInputBitCount, cfg.mMaxCodeBitCount);
+        String tcName = namePfx + cfg.getLzwIdStr();
 
-        success &= checkImpTestCaseUtil(tcName, bytesIn, cfg);
+        //OBS success &= checkImpTestCaseUtil(tcName, bytesIn, cfg);
         success &= checkImpTestCaseComp(tcName, bytesIn, cfg, false);
         if ((!cfg.isExceptExpected())
             && (null != nibbleMaxCodesTested)
@@ -802,33 +777,6 @@ public class LzwBytesTestCase extends TestCase
         }
         return success;
     } /* checkImpTestCase */
-
-    protected boolean checkImpTestCaseUtil(
-        String tcName, List<Byte> bytesIn, LzwImpTestConfig cfg)
-    {
-        boolean success = true;
-        startTest(tcName + "-util");
-        try
-        {
-            LzwBytes thisLzw =
-                new LzwBytes(cfg.mInputBitCount, cfg.mMaxCodeBitCount);
-            List<Byte> compList = thisLzw.compress(bytesIn);
-            int compResetCnt = thisLzw.getResetCount();
-            List<Byte> decList = thisLzw.decompress(compList);
-            int decResetCnt = thisLzw.getResetCount();
-
-            success &= assertOkayResults(null, bytesIn, compList, decList);
-            success &= assertEq(
-                compResetCnt, decResetCnt, false, "reset counts c=d");
-            success &= assertNoExcept(cfg.mExpExceptMsg);
-        }
-        catch (Exception ex)
-        {
-            success &= assertExcept(ex, cfg.mExpExceptMsg);
-        }
-        endTest();
-        return success;
-        }
 
     protected boolean checkImpTestCaseComp(
         String tcName, List<Byte> bytesIn, LzwImpTestConfig cfg,
@@ -843,13 +791,7 @@ public class LzwBytesTestCase extends TestCase
         }//*/
         try
         {
-            LzwBytes thisLzw =
-                doNibbles
-                ? new flb.compression.LzwNibbles(
-                      cfg.mMaxCodeBitCount)
-                : new flb.compression.LzwBytes(
-                      cfg.mInputBitCount, cfg.mMaxCodeBitCount)
-                      ;
+            LzwBytes thisLzw = cfg.createLzw(doNibbles);
             List<Byte> compList = thisLzw.compress(bytesIn);
             int compResetCnt = thisLzw.getResetCount();
             List<Byte> decList = thisLzw.decompress(compList);
