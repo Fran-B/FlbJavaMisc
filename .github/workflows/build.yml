@@ -83,6 +83,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    - name: check pwd
+      run: pwd
+    - name: check content
+      run: ls
     - name: create DOX
       run: mkdir -p ./obj
     - name: clean DOX
