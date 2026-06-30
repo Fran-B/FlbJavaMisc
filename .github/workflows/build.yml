@@ -1,0 +1,75 @@
+# This workflow originally will build a Java project with Ant
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-ant
+
+name: Build
+
+#on:
+#  push:
+#    branches: [ "main" ]
+#  pull_request:
+#    branches: [ "main" ]
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        default: 'test'
+        required: true
+        type: choice
+        options:
+        - test
+        - release
+      version:
+        description: 'Version number'
+        required: false
+        type: string
+
+
+jobs:
+
+  setup:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        #distribution: 'temurin'
+        #java-package: jdk
+
+  build:
+    needs: setup
+    runs-on: ubuntu-latest
+
+    steps:
+    - run: |
+        echo "Build Type: $BUILD_TYPE"
+        echo "Version: $VERSION"
+      env:
+        BUILD_TYPE: ${{ inputs.build_type }}
+        VERSION: ${{ inputs.version }}
+    - name: create obj
+      run: mkdir -p ./obj
+    - name: clean obj
+      run: rm -rf ./obj/*
+    - name: compile
+      run: javac --version
+    - name: make jar
+      run: echo "jar creation goes here"
+
+  doc:
+    needs: setup
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: create DOX
+      run: mkdir -p ./obj
+    - name: clean DOX
+      run: rm -rf ./DOX/*
+    - name: gen doc
+      run: javadoc -quiet -tag todo -Xmaxwarns 200 -d 'DOX' -sourcepath './src' -subpackages flb
+
+      
