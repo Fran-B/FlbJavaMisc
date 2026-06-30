@@ -86,9 +86,9 @@ jobs:
     - name: check pwd
       run: pwd
     - name: check content
-      run: ls ../*
+      run: ls -al ../*
     - name: create DOX
-      run: mkdir -p ./obj
+      run: mkdir -p ./DOX
     - name: clean DOX
       run: rm -rf ./DOX/*
     - name: gen doc
