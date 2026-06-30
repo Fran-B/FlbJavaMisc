@@ -57,6 +57,10 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         #java-package: jdk
+    - name: check pwd
+      run: pwd
+    - name: check content
+      run: ls -al ../*
 
   build:
     needs: setup
