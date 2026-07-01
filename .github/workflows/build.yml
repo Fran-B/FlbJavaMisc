@@ -3,15 +3,6 @@
 
 name: Build
 run-name: ${{ github.actor }} is building
-#runs:
-#  using: 'node24'
-#  main: 'main.js'
-
-#on:
-#  push:
-#    branches: [ "main" ]
-#  pull_request:
-#    branches: [ "main" ]
 
 on:
   workflow_dispatch:
