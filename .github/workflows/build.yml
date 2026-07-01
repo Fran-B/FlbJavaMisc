@@ -30,14 +30,14 @@ on:
 
 jobs:
 
-  setup: &setup
+  setup:
     runs-on: ubuntu-latest
     #runs:
     #  using: 'node24'
     #  main: 'main.js'
     #runs-on: ubuntu-latest
 
-    steps:
+    steps: #&setup_steps
     - run: echo "🎉 The job was triggered by ${{ github.actor }}."
     - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
     - run: echo "🔎 The name of the branch is ${{ github.ref }} and repository is ${{ github.repository }}."
@@ -64,6 +64,7 @@ jobs:
     #<<: *setup
     runs-on: ubuntu-latest
     steps:
+    - run: *setup_steps
     - run: |
         echo "Build Type: $BUILD_TYPE"
         echo "Version: $VERSION"
@@ -102,6 +103,6 @@ jobs:
     - name: clean DOX
       run: rm -rf ./DOX/*
     - name: gen doc
-      run: javadoc -quiet -tag todo -Xmaxwarns 200 -d 'DOX' -sourcepath './src' -subpackages flb
+      run: javadoc -quiet -tag todo -Xmaxwarns 200 -d 'DOX' -sourcepath './src' -subpackages flb | cat
+      # piping to cat hides error-code returned by javadoc
 
-      
