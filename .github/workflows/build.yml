@@ -59,11 +59,10 @@ jobs:
     - name: check content
       run: ls -al ../*
 
-  build: *setup
+  build:
     #needs: setup
     #<<: *setup
-    #runs-on: ubuntu-latest
-
+    runs-on: ubuntu-latest
     steps:
     - run: |
         echo "Build Type: $BUILD_TYPE"
@@ -80,7 +79,7 @@ jobs:
     - name: make jar
       run: echo "jar creation goes here"
 
-  doc: *setup
+  doc:
     #needs: setup
     runs-on: ubuntu-latest
 
