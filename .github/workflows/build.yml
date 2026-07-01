@@ -39,7 +39,7 @@ on:
 
 jobs:
 
-  setup:
+  setup: &setup
     runs-on: ubuntu-latest
     #runs:
     #  using: 'node24'
@@ -68,9 +68,10 @@ jobs:
     - name: check content
       run: ls -al ../*
 
-  build:
-    needs: setup
-    runs-on: ubuntu-latest
+  build: *setup
+    #needs: setup
+    #<<: *setup
+    #runs-on: ubuntu-latest
 
     steps:
     - run: |
@@ -88,8 +89,8 @@ jobs:
     - name: make jar
       run: echo "jar creation goes here"
 
-  doc:
-    needs: setup
+  doc: *setup
+    #needs: setup
     runs-on: ubuntu-latest
 
     steps:
