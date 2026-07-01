@@ -64,7 +64,7 @@ jobs:
     #<<: *setup
     runs-on: ubuntu-latest
     steps:
-    - run: *setup_steps
+    #- run: *setup_steps
     - run: |
         echo "Build Type: $BUILD_TYPE"
         echo "Version: $VERSION"
