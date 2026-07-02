@@ -100,6 +100,7 @@ jobs:
       # piping to cat hides error-code returned by javadoc
 
   deploy_release:
+    needs: [build, doc]
     if: ${{ inputs.version != '' }}
     runs-on: ubuntu-latest
 
