@@ -99,3 +99,11 @@ jobs:
       run: javadoc -quiet -tag todo -Xmaxwarns 200 -d 'DOX' -sourcepath './src' -subpackages flb | cat
       # piping to cat hides error-code returned by javadoc
 
+  deploy_release:
+    if: ${{ inputs.version != '' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - run: echo "Version is '${{inputs.version}}'"
+      - run: echo "Deployment steps not yet coded in workflow."
+
