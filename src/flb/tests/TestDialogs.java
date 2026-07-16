@@ -129,7 +129,7 @@ public class TestDialogs extends JFrame
         TestCharMap                 (TestCat.enc,   true),
         TestCompactAscii            (TestCat.ascii, true),
         TestDeltaNanoSecs           (TestCat.util,  true),
-        TestDocEnc                  (TestCat.other, false),
+        TestDocEnc                  (TestCat.enc,   false),
         TestLongShift               (TestCat.other, false),
         TestFormatting              (TestCat.util,  true),
         TestLzwBytes                (TestCat.compression,  false),
@@ -1268,7 +1268,8 @@ public class TestDialogs extends JFrame
                         testDoc,
                         ctlChars,
                         true,
-                        "");
+                        "",
+                        null);
                 if (isVerbose)
                 {
                     buff.append("\n    Enc size is ");
@@ -1276,7 +1277,7 @@ public class TestDialogs extends JFrame
                     buff.append("\n");
                 }
                 String decDoc =
-                    encMgr.decrypt(new ArrayList<>(encDoc), "");
+                    encMgr.decrypt(new ArrayList<>(encDoc), "", null);
                 String elapsedStr =
                     startTime.getElapsedTime().toSecsString();
 

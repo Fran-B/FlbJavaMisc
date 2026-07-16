@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250619
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -175,7 +173,7 @@ public abstract class GenericDataValue
      * because without being supplied a set of enumerations to search, the
      * value will be returned as a {@link GenericDataValueString} rather
      * than a {@link GenericDataValueEnum}.
-     * 
+     *
      * @return String containing the "type encoded" value as expected to be
      *      parsed by the {@link parseTypeEncodedValue} method.
      *
@@ -224,7 +222,7 @@ public abstract class GenericDataValue
      *     type".
      *   </li>
      *   <li>
-     *     When {@code enumValues} is supplied, a 
+     *     When {@code enumValues} is supplied, a
      *     {@link NumberFormatException} will be thrown if {@code str} does
      *     not match the "representation" of any of those values.
      *   </li>
@@ -325,7 +323,7 @@ public abstract class GenericDataValue
      *     type".
      *   </li>
      *   <li>
-     *     When {@code enumValues} is supplied, a 
+     *     When {@code enumValues} is supplied, a
      *     {@link NumberFormatException} will be thrown if {@code str} does
      *     not match the "representation" of any of those values.
      *   </li>
@@ -360,7 +358,16 @@ public abstract class GenericDataValue
         throws NullPointerException, NumberFormatException
     {
         GenericDataValue result = null;
-
+        /*
+        System.out.println(
+            "  GDV.pV(" + str
+            + ", " + valType.toString()
+            + ", "
+            + ((null == enumValues)
+               ? "enums=null"
+               : "enums[" + Integer.toString(enumValues.length) + "]")
+            + ")");
+        //*/
         switch(valType)
         {
         case null:
@@ -488,9 +495,17 @@ public abstract class GenericDataValue
         }
         GenericDataValue result = null;
         /*
+        System.out.println(
+            "  GDV.psv(" + str + ", "
+            + ((null == enumValues)
+               ? "enums=null"
+               : "enums[" + Integer.toString(enumValues.length) + "]")
+            + ")");
+        //*/
         if (null != enumValues)
         {
-            result = GenericDataValueEnum<T>.valueOf(str, enumValues, qChar);
+            result =
+                GenericDataValueEnum.createFromStr(valStr, enumValues, qChar);
         }
         else
         {

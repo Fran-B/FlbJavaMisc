@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20251012
@@ -11,10 +11,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
+ *
  *
  ***************************************************************************
  */
@@ -43,6 +43,7 @@ import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 
+import flb.util.Reporter;
 import flb.gui.UiGlobals;
 
 /**
@@ -50,16 +51,17 @@ import flb.gui.UiGlobals;
  * <p>
  *
  * A {@link JProgressBar} is a simple object that fills all available
- * horizontal space and does not provide for any type of label.  
+ * horizontal space and does not provide for any type of label.
  *
  * A {@link javax.swing.ProgressMonitor} provides a popup-style progress
  * dialog that allows for both a static description and dynamic state-note.
  *
  * This {@link javax.swing.JComponent} provides a display panel
- * implementation similar to a {@link javax.swing.ProgressMonitor} with the
- * following differences:
+ * implementation containing a {@link JProgressBar} and other components
+ * similar to a {@link javax.swing.ProgressMonitor} with the following
+ * differences:
  *
- * <ul> 
+ * <ul>
  *   <li>
  *     Allows the description to also be dynamically changed.
  *   </li>
@@ -72,16 +74,17 @@ import flb.gui.UiGlobals;
  *      {@link SwingWorker} or {@link ProgressWorker} starts.
  *   </li>
  *   <li>
- *     Supports an optional {@link ProgressStringSetter} in place of the
- *     standard percentage.  The standard percentage only shows an integer
- *     percentage.  The "setter" interface allows for implementation of an
- *     arbitrary string that can be made functional regardless of range.
+ *     Provides access to its {@link ProgressListenerForProgressIndicator}
+ *     allowing one to set the various features supported by that
+ *     implementation.
  *    </li>
  *   </ul>
  *
  * Note that swing is not thread-safe so interactions should only occur
  * either before active use or from the event thread using property-changes.
- * This applies to all "set" methods of this object also.
+ * This applies to all "set" methods of this object as well as those of its
+ * {@link JProgressBar} and {@link ProgressListenerForProgressIndicator}
+ * implementations.
  *
  * @see MultiProgressIndicator
  * @see flb.gui.PropertyDisplayDialog
@@ -93,22 +96,16 @@ public class ProgressIndicator extends JPanel
 {
     private final JLabel mLabel;
     private final JLabel mNote;
-    private final ProgressStringSetter mStringSetter;
     private final JProgressBar mProgressBar = new JProgressBar();
-
-    /*
-    // Constants to later inherit from UiGlobals
-    private final int H_SPACE = 2;
-    private final int V_SPACE = 2;
-    //*/
+    private final ProgressListenerForProgressIndicator mProgressListener;
 
     private boolean mDebug = false;
 
     /**
      * Default constructor for class ProgressIndicator
      *
-     * Sets up a simple horizontal progress bar without Label or Note
-     * support with default range of {@code 0..100}.
+     * Sets up a simple horizontal progress bar without support for Label,
+     * Note or listener-reporter, using a default range of {@code 0..100}.
      *
      ***********************************************************************
      */
@@ -118,27 +115,30 @@ public class ProgressIndicator extends JPanel
     } /* ProgressIndicator */
 
     /**
-     * Min-Max constructor for class ProgressIndicator
+     * Constructor for class ProgressIndicator with support only for a
+     * Note.
      *
-     * Sets up a simple horizontal progress bar without Label or Note
-     * support, using a specified progress range.
+     * Sets up a simple horizontal progress bar with support only for a
+     * Note, using a default range of {@code 0..100}.
      *
-     * @param min Minimum progress value.
-     * @param max Maximum progress value.
+     * @param supportNote Set true to create support for a note, false to
+     *      disable it.   Initial note will be blank.
      *
      ***********************************************************************
      */
-    public ProgressIndicator(int min, int max)
+    public ProgressIndicator(boolean supportNote)
     {
-        this(min, max, null);
+        this(null, supportNote);
     } /* ProgressIndicator */
 
     /**
-     * Constructor for class ProgressIndicator
+     * Constructor for class ProgressIndicator with label.
      *
-     * Sets up a progress-indicator with the given label but without note
-     * support using a default progress range of {@code 0..100}.
-     * 
+     * Sets up a progress-indicator with the given label but without Note or
+     * listener-reporter support using a default progress range of
+     *
+     * {@code 0..100}.
+     *
      * <b>Note</b> that a null label will cause label to also not be
      * supported, but an empty label will support a label that can be
      * altered at runtime.
@@ -154,11 +154,46 @@ public class ProgressIndicator extends JPanel
     } /* ProgressIndicator */
 
     /**
+     * Min-Max constructor for class ProgressIndicator
+     *
+     * Sets up a simple horizontal progress bar without support for Label,
+     * Note or listener-reporter, using a specified progress range.
+     *
+     * @param min Minimum progress value.
+     * @param max Maximum progress value.
+     *
+     ***********************************************************************
+     */
+    public ProgressIndicator(int min, int max)
+    {
+        this(min, max, null);
+    } /* ProgressIndicator */
+
+    /**
+     * Min-Max, Note constructor for class ProgressIndicator
+     *
+     * Sets up a simple horizontal progress bar without support for Label
+     * or listener-reporter, using a specified progress range.
+     *
+     * @param min Minimum progress value.
+     * @param max Maximum progress value.
+     *
+     * @param supportNote Set true to create support for a note, false to
+     *      disable it.   Initial note will be blank.
+     *
+     ***********************************************************************
+     */
+    public ProgressIndicator(int min, int max, boolean supportNote)
+    {
+        this(min, max, null, supportNote);
+    } /* ProgressIndicator */
+
+    /**
      * Constructor for class ProgressIndicator
      *
      * Sets up a progress-indicator with the given label but without note
      * support using a specified progress range.
-     * 
+     *
      * <b>Note</b> that a null label will cause label to also not be
      * supported, but an empty label will support a label that can be
      * altered at runtime.
@@ -183,7 +218,7 @@ public class ProgressIndicator extends JPanel
      * Sets up a progress indicator with the given label and support for a
      * note-string as defined using a default progress range of
      * {@code 0..100}.
-     * 
+     *
      * <b>Note</b> that a null label will cause the "label" to also not be
      * supported, but an empty label will support a "label" that can be
      * altered at runtime.
@@ -207,7 +242,7 @@ public class ProgressIndicator extends JPanel
      *
      * Sets up a progress indicator with the given label and support for a
      * note-string as defined using a specified progress range.
-     * 
+     *
      * <b>Note</b> that a null label will cause the "label" to also not be
      * supported, but an empty label will support a "label" that can be
      * altered at runtime.
@@ -235,7 +270,7 @@ public class ProgressIndicator extends JPanel
      * Sets up a progress indicator with the given label and optional note
      * support and {@link ProgressStringSetter}, using a default progress
      * range of {@code 0..100}
-     * 
+     *
      * <b>Note</b> that a null label will cause the "label" to also not be
      * supported, but an empty label will support a "label" that can be
      * altered at runtime.
@@ -245,15 +280,15 @@ public class ProgressIndicator extends JPanel
      * @param supportNote Set true to create support for a note, false to
      *      disable it.
      *
-     * @param progStrSetter {@link ProgressStringSetter} to use for setting
-     *      the progress string.  May be null to do nothing.
+     * @param reporter {@link Reporter} for Listener to use for reporting
+     *      issues dureing event processing.  May be null to ignore.
      *
      ***********************************************************************
      */
     public ProgressIndicator(
-        String label, boolean supportNote, ProgressStringSetter progStrSetter)
+        String label, boolean supportNote, Reporter reporter)
     {
-        this(0, 100, label, supportNote, progStrSetter);
+        this(0, 100, label, supportNote, reporter);
 
     } /* ProgressIndicator */
 
@@ -263,7 +298,7 @@ public class ProgressIndicator extends JPanel
      * Sets up a progress indicator with the given label and optional note
      * support and {@link ProgressStringSetter} using a specified progress
      * range.
-     * 
+     *
      * <b>Note</b> that a null label will cause the "label" to also not be
      * supported, but an empty label will support a "label" that can be
      * altered at runtime.
@@ -276,62 +311,23 @@ public class ProgressIndicator extends JPanel
      * @param supportNote Set true to create support for a note, false to
      *      disable it.
      *
-     * @param progStrSetter {@link ProgressStringSetter} to use for setting
-     *      the progress string.  May be null to do nothing.
+     * @param reporter {@link Reporter} for Listener to use for reporting
+     *      issues dureing event processing.  May be null to ignore.
      *
      ***********************************************************************
      */
     public ProgressIndicator(
         int min, int max,
-        String label, boolean supportNote, ProgressStringSetter progStrSetter)
+        String label, boolean supportNote, Reporter reporter)
     {
         mLabel = createLabel(label);
         mNote = createLabel(supportNote ? " " : null);
-        mStringSetter =
-            (null == progStrSetter)
-            ? ProgressStringSetter.DO_NOTHING
-            : progStrSetter;
-
-        /* **** Indicator height does not seem to change
-        JLabel lbl = new JLabel(" ");
-        System.out.println(
-            "ProgInd Label minSize=" + lbl.getMinimumSize().toString()
-            + ", prefSize=" + lbl.getPreferredSize().toString());
-        System.out.println(
-            "progIndBar minSize=" + mProgressBar.getMinimumSize().toString()
-            + ", prefSize=" + mProgressBar.getPreferredSize().toString()
-            + ", maxSize=" + mProgressBar.getMaximumSize().toString()
-            );
-
-        int baseH = (int)mProgressBar.getPreferredSize().getHeight();
-        int width = (int)mProgressBar.getPreferredSize().getWidth();
-        int height = (int)(baseH * 5);
-
-        mProgressBar.setMinimum(min);
-        mProgressBar.setMaximum(max);
-        mProgressBar.setPreferredSize(new Dimension(width, height));
-
-        width = (int)mProgressBar.getMinimumSize().getWidth();
-        mProgressBar.setMinimumSize(new Dimension(width, height));
-
-        width = (int)mProgressBar.getMaximumSize().getWidth();
-        mProgressBar.setMaximumSize(new Dimension(width, baseH * 5));
-
-        System.out.println(
-            "progIndBar minSize=" + mProgressBar.getMinimumSize().toString()
-            + ", prefSize=" + mProgressBar.getPreferredSize().toString()
-            + ", maxSize=" + mProgressBar.getMaximumSize().toString()
-            );
-
-        System.out.println(
-            "progInd progSetter="
-            + mStringSetter.getClass().toGenericString());
-        // **** */
-
+        mProgressListener =
+            new ProgressListenerForProgressIndicator(this, reporter);
         setup();
 
     } /* ProgressIndicator */
-    
+
     /**
      * Gets the {@link JLabel} on this panel so that it can be
      * customized as desired.
@@ -345,6 +341,21 @@ public class ProgressIndicator extends JPanel
     public JLabel getLabel()
     {
         return mLabel;
+    }
+
+    /**
+     * Gets the {@link ProgressListenerForProgressIndicator} that this is
+     * using for its {@link PropertyChangeListener} implementation so that
+     * it can be customized as desired.
+     *
+     * @return The {@link ProgressListenerForProgressIndicator} in use by
+     *      this panel.
+     *
+     ***********************************************************************
+     */
+    public ProgressListenerForProgressIndicator getListener()
+    {
+        return mProgressListener;
     }
 
     /**
@@ -385,20 +396,6 @@ public class ProgressIndicator extends JPanel
     public void setNote(String text)
     {
         setLabelText(mNote, text);
-    }
-
-    /**
-     * Directly sets the progress value and updates the "progress string"
-     * when a "progress string" is being supported.
-     *
-     * @param value new value for progress.
-     *
-     ***********************************************************************
-     */
-    public void setValue(int value)
-    {
-        mProgressBar.setValue(value);
-        mStringSetter.setProgressString(mProgressBar);
     }
 
     /**
@@ -468,73 +465,11 @@ public class ProgressIndicator extends JPanel
 
     /**
      * {@inheritDoc}
-     *
      ***********************************************************************
      */
     @Override
     public void propertyChange(PropertyChangeEvent evt)
     {
-        try
-        {
-            ProgressPropertyNames eventId =
-                ProgressPropertyNames.valueOf(evt.getPropertyName());
-
-            switch(eventId)
-            {
-            case progress:
-                int progress = (Integer)evt.getNewValue();
-                this.setValue(progress);
-                break;
-            case note:
-                setLabelText(mNote, evt.getNewValue().toString());
-                break;
-            case label:
-                setLabelText(mLabel, evt.getNewValue().toString());
-                break;
-            case maximum:
-                mProgressBar.setMaximum((Integer)evt.getNewValue());
-                break;
-            case minimum:
-                mProgressBar.setMinimum((Integer)evt.getNewValue());
-                break;
-            case state:
-                SwingWorker.StateValue newState =
-                    (SwingWorker.StateValue)evt.getNewValue();
-                switch(newState)
-                {
-                case DONE:
-                    break;
-                case STARTED:
-                    this.setValue(mProgressBar.getMinimum());
-                    break;
-                default:
-                    if (mDebug) // else ignore
-                    {
-                        System.out.println(
-                            "ProgInd: Unexpected new State value: "
-                            + newState.toString());
-                    }
-                    break;
-                }
-                break;
-            default:
-                if (mDebug) // else ignore
-                {
-                    System.out.println(
-                        "ProgInd: Unexpected EventName value: "
-                        + eventId.toString());
-                }
-                break;
-            }
-        }
-        catch (Exception ex)
-        {
-            if (mDebug) // else ignore
-            {
-                System.out.println(
-                    "ProgInd: Unexpected change event exception: "
-                    + ex.getMessage());
-            }
-        }
+        mProgressListener.processChangeEvent(evt);
     }
 }

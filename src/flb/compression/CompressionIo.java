@@ -1,5 +1,4 @@
 /**
- *
  * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- *
  *
  ***************************************************************************
  */
@@ -95,7 +93,7 @@ import flb.util.Formatting;
  * bits than a working value so there are times when a single call to the
  * {@link #put} method will produce more that one value to the output
  *
- * {@link Comsumer}.
+ * {@link Consumer}.
  *
  * The following "output" rules apply:
  * </p>

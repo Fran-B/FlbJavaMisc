@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20251215
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -46,7 +44,7 @@ import flb.util.ArraysExt;
  * not. Thus is it possible to control the string that is actually used to
  * represent the enum value.
  *
- * @param <T> Enumerated data value type that may, or may not, implement the 
+ * @param <T> Enumerated data value type that may, or may not, implement the
  *      {@link StringRepresentedEnum} interface.
  *
  ***************************************************************************
@@ -69,7 +67,7 @@ public class GenericDataValueEnum<T extends Enum<?>>
         throws NullPointerException
     {
         this(enumVal, DEFAULT_QUOTE_CHAR);
-        
+
     } /* GenericDataValueEnum */
 
     /**
@@ -355,7 +353,7 @@ public class GenericDataValueEnum<T extends Enum<?>>
         Objects.requireNonNull(enumValues, "'enumValues' must not be null.");
 
         @SuppressWarnings("unchecked")
-        T enumMember = 
+        T enumMember =
             (enumValues instanceof StringRepresentedEnum[] a)
             ? (T)(lookupRepEnumValue(repStr, a, ignoreCase))
             : lookupStdEnumValue(repStr, enumValues, ignoreCase)
@@ -375,8 +373,11 @@ public class GenericDataValueEnum<T extends Enum<?>>
      * Obtains the "string representation" for a given enum value.
      *
      * When the enum implements the {@link StringRepresentedEnum} interface,
-     * its {@code getRepStr()} result is used as the value.  Otherwise, the
-     * {@link Enum#toString} result is used.
+     * its {@link StringRepresentedEnum#getRepresentationString()
+     * getRepresentationString()}
+     *
+     * result is used as the value.  Otherwise, the {@link Enum#toString}
+     * result is used.
      *
      * @param enumVal {@link Enum} whose "string representation" is desired.
      *
@@ -396,7 +397,8 @@ public class GenericDataValueEnum<T extends Enum<?>>
     } /* getRepStr */
 
     /**
-     * Method to look-up an enum value, using its {@code toString()}
+     * Method to look-up an enum value, using its
+     * {@link StringRepresentedEnum#getRepresentationString}
      * representation.
      *
      * @param repStr {@link String} representing the enum to look up.

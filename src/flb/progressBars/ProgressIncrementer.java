@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260420
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -36,6 +34,13 @@ package flb.progressBars;
  * than the current value.  This defines the interface method needed
  * to perform that task.
  *
+ * <p>
+ *
+ * There are also times when the initiating method does not have access to
+ * the maximum progress value that a process may report.  Therefore, the
+ * ability to set said maximum is also required by this interface.
+ *
+ * </p>
  ***************************************************************************
  */
 public interface ProgressIncrementer

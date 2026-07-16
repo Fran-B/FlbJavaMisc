@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20251020
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -36,7 +34,8 @@ import javax.swing.SwingWorker;
  * 0..100 range and provides simplified support for setting properties such
  * as those defined by
  *
- * {@link ProgressPropertyNames}.
+ * {@link ProgressPropertyNames} as well as any custom property identified
+ * by a unique string.
  *
  * The {@link SwingWorker#setProgress} method will not accept an integer
  * value outside the {@link javax.swing.JProgressBar} 0..100 default range.
@@ -49,7 +48,19 @@ import javax.swing.SwingWorker;
  * method, to simplify firing indexed properties as might be needed when
  * using a {@link MultiProgressIndicator}.
  *
+ * <p>
+ *
+ * It is important to note that any action that "modifies" the current
+ * value, like {@link #incrementProgress}, needs to know what the current
+ * value is in order to "modify" it correctly; otherwise it must assume an
+ * initial value.  This worker stores the last property setting internally
+ * so that any read-modify-write operation can be created by using one of
+ * the {@code getPropertyValue()} methods to obtain the value to be
+ * modified.
+ *
+ * </p>
  * @see ProgressIndicator
+ * @see AbstractProgressListener
  *
  * @param <T> the result type returned by this SwingWorker's doInBackground
  *      and get methods.
@@ -132,8 +143,10 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     /**
      * Gets the last "progress value" passed to the
      *
-     * {@link #setProgressValue} method or zero when no progress has been
-     * yet to be indicated.
+     * {@link #setProgressValue} method.
+     *
+     * When progress has not yet been set, the last set "progress minimum"
+     * will be returned and if that has not been set, zero will be returned.
      *
      * @return Last known progress value or zero when none.
      *
@@ -143,7 +156,12 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     {
         Integer val =
             (Integer)this.getPropertyValue(ProgressPropertyNames.progress);
- 
+
+        if (null == val)
+        {
+            val =
+                (Integer)this.getPropertyValue(ProgressPropertyNames.minimum);
+        }
         return (null == val) ? 0 : val;
 
     } /* getProgressValue */
@@ -184,7 +202,7 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
 
     /**
      * Gets the last value passed to the
-     * 
+     *
      * {@link #setPropertyValue(String,Object)} method for the named
      * property.
      *
@@ -202,7 +220,7 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
 
     /**
      * Gets the last value passed to the
-     * 
+     *
      * {@link #fireIndexedPropertyChange} method for the named property and
      * index.
      *
@@ -234,7 +252,7 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
      * the value returned by the {@link #getProgressValue} method.
      *
      * <b>Note</b> that this should not be used until
-     * 
+     *
      * {@link #setProgressValue} has been called at least once.
      *
      ***********************************************************************
@@ -277,7 +295,7 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
      *
      ***********************************************************************
      */
-    protected void setProgressValue(int progress)
+    public void setProgressValue(int progress)
     {
         setPropertyValue(ProgressPropertyNames.progress, progress);
     } /* setProgressValue */
@@ -292,7 +310,7 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
      *
      ***********************************************************************
      */
-    protected final void setPropertyValue(
+    public final void setPropertyValue(
         ProgressPropertyNames name, Object newValue)
     {
         setPropertyValue(name.toString(), newValue);
@@ -341,7 +359,7 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
      *
      ***********************************************************************
      */
-    protected final void setPropertyValue(String propertyName, Object newValue)
+    public final void setPropertyValue(String propertyName, Object newValue)
     {
         this.firePropertyChange(
                 propertyName, getPropertyValue(propertyName), newValue);

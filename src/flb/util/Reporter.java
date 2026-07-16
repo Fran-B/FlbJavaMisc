@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240101
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -165,6 +163,48 @@ public abstract class Reporter
     }
 
     /**
+     * Records an {@link Exception} as an error without a label or prefix
+     * because the {@code toString()} always begins with the exception's
+     * identity.
+     *
+     * @param ex {@link Exception} to report.
+     *
+     ***********************************************************************
+     */
+    public void report(Exception ex)
+    {
+        report(null, ex);
+    } /* report(Exception) */
+
+    /**
+     * Records an {@link Exception} as an error with a given prefix, but
+     * without any label because the {@code toString()} always begins with
+     * the exception's identity.
+     *
+     * This will apply the given prefix without any space or separating
+     * syntax before the exception message.
+     *
+     * @param prefix {@link String} to prefix the exception message with.
+     *      Use null for no prefix.
+     *
+     * @param ex {@link Exception} to report.
+     *
+     ***********************************************************************
+     */
+    public void report(String prefix, Exception ex)
+    {
+        StringBuilder buff = new StringBuilder();
+
+        if (null != prefix)
+        {
+            buff.append(prefix);
+        }
+        buff.append(ex.toString());
+        record(Level.ERROR, buff.toString());
+
+    } /* report(prefix, Exception) */
+
+    /**
      * Reports a message string at a given level.
      *
      * This will prefix the message with the Level identifier followed
@@ -190,7 +230,7 @@ public abstract class Reporter
      * This method is expected to simply "output" the given message
      * without modification.  The Level is included as a parameter in
      * case the implementation wants to track the number of each kind
-     * of reports made.
+     * of reports made, or use the "level" to choose an output destination.
      *
      * @param lvl Level of message being recorded.
      * @param msg String to be reported with "DEBUG: " prefix.
@@ -198,4 +238,22 @@ public abstract class Reporter
      ***********************************************************************
      */
     protected abstract void record(Level lvl, String msg);
+
+    /**
+     * Static implementation that ignores all report requests.
+     *
+     * This is useful within objects that users may want to ignore errors
+     * from.
+     *
+     ***********************************************************************
+     */
+    public static final Reporter IGNORE =
+        new Reporter()
+        {
+            @Override
+            protected void record(Level lvl, String msg)
+            {
+                // ignore request
+            }
+        };
 }

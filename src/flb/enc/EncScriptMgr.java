@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250424
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -74,6 +72,7 @@ public class EncScriptMgr implements StepMgr
     /** List of StepMgr steps being managed. */
     private final LinkedList<StepMgr> mStepMgrs = new LinkedList<>();
 
+    /** {@link ProgressIncrementer} to use during operations. */
     private ProgressIncrementer mProgInc = StepMgr.validIncrementer(null);
 
     /**
@@ -131,12 +130,17 @@ public class EncScriptMgr implements StepMgr
      * Decodes a given list of bytes.
      *
      * @param input List of bytes to decode.
+     *
+     * @param progInc {@link ProgressIncrementer} to use for incrementing
+     *      progress as each "process step" is executed.
+     *      Use null to ignore progress.
+     *
      * @return String containing the decoded content.
      * @throws EncTransformException when a decoding problem occurs.
      *
      ***********************************************************************
      */
-    public String decode(List<Byte> input)
+    public String decode(List<Byte> input, ProgressIncrementer progInc)
         throws EncTransformException
     {
         String result = null;
@@ -144,6 +148,8 @@ public class EncScriptMgr implements StepMgr
         Iterator<AbstractEncStep> scriptIt = mEncSteps.descendingIterator();
         int stepNum = 0;
         int theSize = 0;
+
+        this.setProgressIncrementer(progInc);
 
         mProgInc.setProgressMax(this.getStepCount());
 
@@ -159,6 +165,7 @@ public class EncScriptMgr implements StepMgr
         while (scriptIt.hasNext())
         {
             AbstractEncStep thisStep = scriptIt.next();
+
             if (DBG_PROC)
             {
                 System.out.print(
@@ -212,16 +219,22 @@ public class EncScriptMgr implements StepMgr
      *
      * @param input String whose content should be encoded.
      *
+     * @param progInc {@link ProgressIncrementer} to use for incrementing
+     *      progress as each "process step" is executed.
+     *      Use null to ignore progress.
+     *
      * @return List of bytes representing the encrypted document.
      * @throws EncTransformException if the encryption fails.
      *
      ***********************************************************************
      */
-    public List<Byte> encode(String input)
+    public List<Byte> encode(String input, ProgressIncrementer progInc)
         throws EncTransformException
     {
         List<Byte> result = null;
         int stepNum = 0;
+
+        this.setProgressIncrementer(progInc);
 
         mProgInc.setProgressMax(this.getStepCount());
 

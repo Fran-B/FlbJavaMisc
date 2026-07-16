@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240707
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -49,7 +47,7 @@ import javax.swing.JTextArea;
 /**
  * Dialog to use as prompt for password.
  *
- * 
+ *
  *
  ***************************************************************************
  */
@@ -63,10 +61,7 @@ public class PwdPromptDialog extends JDialog implements UiGlobals
     //private final JLabel mMsgLabel = new JLabel();
     /** Panel containing password input. */
     private final PwdPanel mPwdPanel = new PwdPanel();
-    /** Button for user to indicate Cancel. */
-    //private final JButton mOkayBtn = new JButton("Okay");
-    /** Buttons for used to indicate Okay. */
-    //private final JButton mCancelBtn = new JButton("Cancel");
+
     /** Flag indicating result of password validation. */
     private boolean mIsPwdOkay = false;
     /** Minumum required password length. */
@@ -234,9 +229,11 @@ public class PwdPromptDialog extends JDialog implements UiGlobals
             mPwdPanel.setLabel(msg);
         }
         mPwdPanel.showPassword(false);
+        mIsPwdOkay = false;
         this.validate();
         this.setVisible(true);
 
+        mIsPwdOkay = (!mButtonPanel.isCancelled());
         return mIsPwdOkay;
 
     } /* showPrompt */
@@ -260,8 +257,8 @@ public class PwdPromptDialog extends JDialog implements UiGlobals
         msg.append("Press Okay to validate and accept current content.");
         msg.append("\n        Press Cancel to abort action.");
 
-        mMsgLabel.setText(msg.toString()); 
-        mMsgLabel.setEditable(false); 
+        mMsgLabel.setText(msg.toString());
+        mMsgLabel.setEditable(false);
         mMsgLabel.setOpaque(false);
         //mMsgLabel.setRows(2);
         mMsgLabel.setMaximumSize(mMsgLabel.getPreferredSize());
@@ -304,65 +301,6 @@ public class PwdPromptDialog extends JDialog implements UiGlobals
 
         return result;
     } /* createButtonPanel */
-
-
-    /* *** OBSOLETE begin ***
-    protected Box createButtonPanel()
-    {
-        Box result = Box.createHorizontalBox();
-
-        result.add(Box.createHorizontalGlue());
-        result.add(Box.createHorizontalGlue());
-        result.add(mCancelBtn);
-        result.add(Box.createHorizontalGlue());
-        result.add(mOkayBtn);
-        result.add(Box.createHorizontalGlue());
-        result.add(Box.createHorizontalGlue());
-
-        mCancelBtn.addActionListener(
-            new ActionListener()
-            {
-                public void actionPerformed(ActionEvent e)
-                {
-                    doCancelAction();
-                }
-            });
-
-        mOkayBtn.addActionListener(
-            new ActionListener()
-            {
-                public void actionPerformed(ActionEvent e)
-                {
-                    doOkayAction();
-                }
-            });
-
-        return result;
-    } /* createButtonPanel * /
-
-    /**
-     * Performs the action expected of the Cancel button.
-     *
-     ***********************************************************************
-     * /
-    private void doCancelAction()
-    {
-        this.setVisible(false);
-    } /* doCancelAction * /
-
-    /**
-     * Performs the action expected of the Okay button.
-     *
-     ***********************************************************************
-     * /
-    private void doOkayAction()
-    {
-        if (validatePwd())
-        {
-            mIsPwdOkay = true;
-            this.setVisible(false);
-        }
-    } /* doOkayAction * OBEOLETE end *** /
 
     /**
      * Validates the current password.

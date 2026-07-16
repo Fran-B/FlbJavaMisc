@@ -16,83 +16,209 @@
     <!--meta name="Updated Date" content="2026-04-20"-->
   </head>
   <body>
-    <h2>Overview</h2>
-    The classes in this package provide extended classes for using
+    <h2><a id="Overview">Overview</a></h2>
+    <div style="margin-left: +2em;">
+      The classes in this package provide extended classes for using
 
-    {@link javax.swing.JProgressBar} and {@link javax.swing.ProgressMonitor}
-    classes in conjunction with an extended version of the
+      {@link javax.swing.JProgressBar} and {@link javax.swing.ProgressMonitor}
+      classes in conjunction with an extended version of the
 
-    {@link javax.swing.SwingWorker} class.  The naming convention in use
-    divides the classes into the following:
-    <ul>
-      <li>
-        <b>Progress Indicator:</b> Combines {@link javax.swing.JProgressBar} and
-        {@link java.beans.PropertyChangeListener}.
-      </li>
-      <li>
-        <b>String Setter:</b> Provides for specialized setting of strings
-        implemented by <b>Property Indicator</b> instances.
-      </li>
-      <li>
-        <b>Progress Worker:</b> Extended {@link javax.swing.SwingWorker}
-        class that allows progress values outside the 0..100 range and
-        simplified support for setting ProgressPropertyNames.
-      </li>
-      <li>
-        <b>Progress Property Names:</b> Enumeration of property names to be
-        handled by {@link java.beans.PropertyChangeListener}
-        implementations.
-      </li>
-    </ul>
+      {@link javax.swing.SwingWorker} class.  The naming convention in use
+      divides the classes into the following:
+      <ul>
+        <li>
+          <b>Progress Indicator:</b> Combines {@link javax.swing.JProgressBar} and
+          {@link java.beans.PropertyChangeListener}.
+        </li>
+        <li>
+          <b>String Setter:</b> Provides for specialized setting of strings
+          implemented by <b>Property Indicator</b> instances.
+        </li>
+        <li>
+          <b>Progress Worker:</b> Extended {@link javax.swing.SwingWorker}
+          class that allows progress values outside the {@code 0..100} range
+          and simplified support for setting {@link ProgressPropertyNames}.
+          Property values outside the {@code 0..100} range are supported by
+          calling {@code setProgressValue()} rather than
 
-    <h3>Usage Example</h3>
+          {@code setProgress()}.
+        </li>
+        <li>
+          <b>Progress Property Names:</b> Enumeration of property names to be
+          handled by {@link java.beans.PropertyChangeListener}
+          implementations.  These are fully supported by the
 
-    Similar to an example provided by the {@link javax.swing.SwingWorker}
-    documentation:<br/>
+          {@link AbstractProgressListener} hierarchy and property access
+          methods implemented by the {@link ProgressWorker} class.
+        </li>
+      </ul>
+    </div>
 
-    Suppose we want to find the first N prime numbers and display the
-    results in a JTextArea. While this is computing, we want to update our
-    progress in a JProgressBar. Finally, we also want to print the prime
-    numbers to System.out.  The following sections describe the different
-    implementations.
+    <h2>Application Implementation Requirements</h2>
+    <div style="margin-left: +2em;">
+      <p>
+        When an application accepts a user request to perform a quick action,
+        it can simply call the appropriate method and process the returned
+        result within the "action handler".  That causes execution to occur on
+        the event thread and prevents further user interaction with the
+        application until the result has been processed.
+      </p>
+      <p>
+        However, when the "action" may take long enough to require some form
+        of "progress feedback" to the user, said "method" call must be
+        performed in the background and the "action handler" must return
+        before the method has produced a result.  Said "result" must then
+        be captured and processed by some other mechanism.
+      </p>
+      <p>
+        Furthermore, the "user action" that triggered the process must be
+        disabled until the process completes in order to prevent another
+        process from being started by accident and causing confusion within
+        the result handling logic.
+      </p>
+      <p>
+        The application must then use some combination of the following:
+      </p>
+      <ul>
+        <li>
+          <b>Create a Progress Indicator:</b> This may be any of those
+          mentioned in the <a href="#Overview">Overview</a> above.
+        </li>
+        <li>
+          <b>Create a Thread Implementation:</b> This should be some form of
+          {@link javax.swing.SwingWorker} implementation.
+        </li>
+        <li>
+          <b>Create a Progress Listener:</b> This should be some form of
 
-    <ul>
-      <li><a href="#SwingWorker_imp">SwingWorker Implementation</a></li>
-      <li><a href="#ProgressWorker_imp">ProgressWorker Implementation</a></li>
-      <li><a href="#ProgressIndicator_imp">ProgressIndicator Implementation</a></li>
-      <li><a href="#OtherImprovements_imp">Other Improvements</a></li>
-    </ul>
+          {@link java.beans.PropertyChangeListener} implementation that
+          accepts events for progress updates.  This must know about the
+          "progress Indicator" instance in order to provide updates to it.
+        </li>
+        <li>
+          <b>Add</b> the "change listener" instance as a listener to the
+          "thread implementation".
+        </li>
+        <li>
+          <b>Disable</b> the action requesting the process.
 
-    <h4><a id="SwingWorker_imp">SwingWorker Implementation</a></h4>
+          <br/>Potentially this could change the action to one that allows the
+          user to "<b>cancel</b>" the process in case it looks like it is
+          going to take too long to complete.
 
-    This is mostly copied from the {@link javax.swing.SwingWorker}
-    documentation with a few minor changes.  It is placed here for easy
-    reference in the sections that follow.<br/>
+          <br/>One or both of these actions can easily be done in the
+          "progress listener" if it implements logic for the "STARTED"
+          state, but disable should be done before the thread is started.
+          Disabling a second time should cause no problem though.
+        </li>
+        <li>
+          <b>Asychnonously detect</b> process completion in order to:
+          <ul>
+            <li><b>Process</b> the result of the action.</li>
+            <li><b>Enable</b> the action requesting the process.</li>
+          </ul>
+        </li>
+      </ul>
 
-    The main problem is the need for a rather complex
+      <h3>Asynchronous Processing</h3>
+      <div style="margin-left: +2em;">
+        There are two ways to handle the required asynchronous processing
+        required of the application as follows:
 
-    <pre>{@code      class PrimeNumbersTask extends
+        <ol>
+          <li>
+            The "<b>Progress Listener</b>" can check for a "state" change to
+            "DONE".  This will require that the listener instance to know
+            about the thread instance in order to call its methods for
+            completion handling.
+          </li>
+          <li>
+            The "<b>Thread Implementation</b>" can implement a {@code done()}
+            method.
+          </li>
+        </ol>
+
+        Either way the "processing" will need to take care when obtaining the
+        results in case the thread completed unsuccessfully, due to exception,
+        or because it was cancelled.
+      </div>
+    </div>
+
+    <h2>Usage Example</h2>
+    <div style="margin-left: +2em;">
+
+      Similar to an example provided by the {@link javax.swing.SwingWorker}
+      documentation:<br/>
+
+      Suppose we want to find the first N prime numbers and display the
+      results in a JTextArea. While this is computing, we want to update our
+      progress in a JProgressBar. Finally, we also want to print the prime
+      numbers to System.out.  The following sections describe the different
+      implementations.
+
+      <ul>
+        <li><a href="#SwingWorker_imp">SwingWorker Implementation</a></li>
+        <li><a href="#ProgressWorker_imp">ProgressWorker Implementation</a></li>
+        <li><a href="#ProgressIndicator_imp">ProgressIndicator Implementation</a></li>
+        <li><a href="#OtherImprovements_imp">Other Improvements</a></li>
+        <li><a href="#UpdatedExample_imp">Updated Example</a></li>
+      </ul>
+
+      <h3><a id="SwingWorker_imp">SwingWorker Implementation</a></h3>
+      <div style="margin-left: 2em;">
+
+        This is mostly copied from the {@link javax.swing.SwingWorker}
+        documentation with a few minor changes, like
+
+        <ul>
+          <li>
+            Extending {@link ProgressWorker} rather than
+            {@link javax.swing.SwingWorker}.
+          </li>
+          <li>
+            Adding a required try-catch in the DONE case of the
+            PropertyChangeListener to handle the exception that might
+            be thrown by calling task.get()
+          </li>
+          <li>
+            Correcting some variable name usage errors.
+          </li>
+        </ul>
+        The example is duplicated here for easy reference in the sections that
+        follow.<br/>
+
+        The main problem is the need for a rather complex
+
+        {@link java.beans.PropertyChangeListener} implementation.  Note also
+        that the example does not allow for handling unsuccessful thread
+        completion.
+
+        <pre style="margin-left: +2em; border-style: solid; border-radius: 0.5em; width: 90%;"
+             >{@code     class PrimeNumbersTask extends
             ProgressWorker<List<Integer>, Integer> {
+        private final JTextArea textArea;
         private final int numbersToFind;
-        PrimeNumbersTask(JTextArea textArea, int totalToFind) {
+        private final List<Integer> numbers;
+
+        PrimeNumbersTask(JTextArea destArea, int totalToFind) {
+            textArea = destArea;
             numbersToFind = totalToFind;
-            numbers = new List<>(numbersToFind);
             // initialize generator
+            numbers = new ArrayList<>(numbersToFind);
         }
 
         @Override
         public List<Integer> doInBackground() {
-            List<Integer> numbers = new List<>(numbersToFind);
-            boolean notDone = false;
+            boolean notDone = true;
             while (notDone && ! isCancelled()) {
-                    int number = nextPrimeNumber();
-                    numbers.add(number);
-                    publish(number);
-                    setProgress(100 * numbers.size() / numbersToFind);
-                    notDone = (numbers.size() <  numbersToFind);
-                }
-                return numbers;
+                int number = nextPrimeNumber();
+                numbers.add(number);
+                publish(number);
+                setProgress(100 * numbers.size() / numbersToFind);
+                notDone = (numbers.size() <  numbersToFind);
             }
+            return numbers;
+        }
 
         @Override
         protected void process(List<Integer> chunks) {
@@ -104,13 +230,16 @@
 
     // Application setup logic
     private final JTextArea textArea = new JTextArea();
-    private final JProgressBar progressBar = new JProgressBar(0, 100);
     private PrimeNumbersTask task = null;
+    private final JProgressBar progressBar = new JProgressBar(0, 100);
+
+    progressBar.setStringPainted(true);
 
     // Application start-action logic (N is application input)
     task = new PrimeNumbersTask(textArea, N);
     task.addPropertyChangeListener(
         new PropertyChangeListener() {
+            @Override
             public  void propertyChange(PropertyChangeEvent evt) {
                 String propName = evt.getPropertyName();
                 if (propName.equals("progress")) {
@@ -118,7 +247,7 @@
                 }
                 else if (propName.equals("state")) {
                     SwingWorker.StateValue state =
-                        (SwingWorker.StateValue)event.getNewValue();
+                        (SwingWorker.StateValue)evt.getNewValue();
                     switch(state)
                     {
                     case STARTED:
@@ -126,7 +255,12 @@
                         break;
                     case DONE:
                         // print all prime numbers found
-                        printPrimeList(task.get());
+                        try{
+                            printPrimeList(task.get());
+                        }
+                        catch (Exception  ex){
+                            informUser(ex);
+                        }
                         // maybe enable start button here
                         break;
                     }
@@ -136,103 +270,204 @@
     task.execute();
 }</pre>
 
-    <h4><a id="ProgressWorker_imp">ProgressWorker Implementation</a></h4>
-    <p>
-      The implementation of the PrimeNumbersTask requires no changes when
-      changing from extending {@link javax.swing.SwingWorker} to extending
-      {@link ProgressWorker}.
+      </div>
+      <h3><a id="ProgressWorker_imp">ProgressWorker Implementation</a></h3>
+      <div style="margin-left: 2em;">
+        <p>
+          The implementation of the PrimeNumbersTask requires no changes when
+          changing from extending {@link javax.swing.SwingWorker} to extending
+          {@link ProgressWorker}.
 
-      However, more accurate progress granularity can be achieved by the
-      following changes:
-    </p>
-    <ul>
-      <li>
-        In the "application start-action" logic, add the line:<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;{@code progressBar.setMaximum(N);}<br/>
-        before the line:<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;{@code task.execute();}<br/>
-      </li>
-      <li>
-        In the {@code PrimeNumbersTask.doInBackground()} method,
-        within the while loop replace<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;
-        {@code setProgress(100 * numbers.size() / numbersToFind);}
-        <br/>with<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;{@code setProgressValue(numbers.size());}
-      </li>
-    </ul>
-    <p>
-      The real benefit provided by this package is to also use a
-
-      {@link ProgressIndicator} in place of the
-
-      {@link javax.swing.JProgressBar} as described in the next section.
-    </p>
-
-    <h4><a id="ProgressIndicator_imp">ProgressIndicator Implementation</a></h4>
-    <p>
-      The implementation changes to simplify the application to use a
-
-      {@link ProgressIndicator} are as follow:
-    </p>
-    <p>
-      The implementation of the PrimeNumbersTask requires no changes.
-      However, the changes described in the previous section are recommended
-      in addition to the changes in the {@code doInBackground()} method
-      described below:
-    </p>
-    <ul>
-      <li>
-        <b>Application setup:</b>
+          However, more accurate progress granularity can be achieved by the
+          following changes:
+        </p>
         <ul>
           <li>
-            Change the progressBar type and instantiation from
-
-            {@code JProgressBar} to {@code ProgressIndicator}.
+            In the "application start-action" logic, add the line:<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;{@code progressBar.setMaximum(N);}<br/>
+            before the line:<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;{@code task.execute();}<br/>
+          </li>
+          <li>
+            In the {@code PrimeNumbersTask.doInBackground()} method,
+            within the while loop replace<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+            {@code setProgress(100 * numbers.size() / numbersToFind);}
+            <br/>with<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;{@code setProgressValue(numbers.size());}
           </li>
         </ul>
-      </li>
-      <li>
-        <b>Application start-action logic:</b>
+        <p>
+          The real benefit provided by this package is to also use a
+
+          {@link ProgressIndicator} in place of the
+
+          {@link javax.swing.JProgressBar} as described in the next section.
+        </p>
+      </div>
+
+      <h3><a id="ProgressIndicator_imp">ProgressIndicator Implementation</a></h3>
+      <div style="margin-left: 2em;">
+        <p>
+          The implementation changes to simplify the application to use a
+
+          {@link ProgressIndicator} are as follow:
+        </p>
+        <p>
+          The implementation of the PrimeNumbersTask requires no changes.
+          However, the changes described in the previous section are
+          recommended in addition to the changes in the
+
+          {@code doInBackground()} method described below:
+        </p>
         <ul>
           <li>
-            Add a line after {@code task =} that says:<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp; {@code
-            task.addPropertyChangeListener(progressBar));}<br/>
+            <b>Application setup:</b>
+            <ul>
+              <li>
+                Change the progressBar type and instantiation from
 
-            This enables support for all the property change features
-            implemented by this package.  The only additional application
-            change needed is to provide the required arguments to the
-            constructor when instantiating the {@code progressBar} member
-            variable.
+                {@code JProgressBar} to {@code ProgressIndicator}.
+              </li>
+            </ul>
           </li>
           <li>
-            The {@code new PropertyChangeListener()} only needs the section
-            under {@code if (propName.equals("state"))} and even that may
-            not be needed by many applications.
+            <b>Application start-action logic:</b>
+            <ul>
+              <li>
+                Add a line after {@code task =} that says:<br/>
+                &nbsp;&nbsp;&nbsp;&nbsp; {@code
+                task.addPropertyChangeListener(progressBar));}<br/>
+
+                This enables support for all the property change features
+                implemented by this package.  The only additional application
+                change needed is to provide the required arguments to the
+                constructor when instantiating the
+
+                {@code progressBar} member variable.
+              </li>
+              <li>
+                The {@code new PropertyChangeListener()} only needs the
+                section under {@code if (propName.equals("state"))} and even
+                that may not be needed by many applications.
+              </li>
+            </ul>
+            Before entering the while loop, add the line:<br/>
+            {@code   setProgressMax(numbersToFind);}<br/>
+
+            This ensures that the task and indicator are in agreement
+            regarding the progress limits.
           </li>
         </ul>
-        Before entering the while loop, add the line:<br/>
-        {@code   setProgressMax(numbersToFind);}<br/>
-        This ensured that the task and indicator are in agreement regarding
-        the progress limits.
-      </li>
-    </ul>
-    <div style="margin-left: 2em;">
-      <h4><a id="OtherImprovements_imp">Other Improvements</a></h4>
-      <p>
-        The design of the logic described so far requires that the
-        application set the "progress maximum" as well as tell the "task"
-        what that value is.  This can be made cleaner by removing that from
-        the application "start-action" and modifying the task to do it.
-        This can be accomplished by adding the line:<br/>
+      </div>
 
-        &nbsp;&nbsp;&nbsp;&nbsp;{@code setProgressMax(numbersToFind);}<br/>
+      <h3><a id="OtherImprovements_imp">Other Improvements</a></h3>
+      <div style="margin-left: 2em;">
+        <p>
+          The design of the logic described so far requires that the
+          application set the "progress maximum" as well as tell the "task"
+          what that value is.  This can be made cleaner by removing that from
+          the application "start-action" and modifying the task to do it.
+          This can be accomplished by adding the line:<br/>
 
-        to the task before entering the {@code while} loop in the
+          &nbsp;&nbsp;&nbsp;&nbsp;{@code setProgressMax(numbersToFind);}<br/>
 
-        {@code doInBackground()} method.
-      </p>
+          to the task before entering the {@code while} loop in the
+
+          {@code doInBackground()} method. Further possibilities include the
+          ability to provide an automated "percent complete" that helps
+          clearify things when something like 1000, or more, prime numbers are
+          being generated.
+        </p>
+      </div>
+
+      <h3><a id="UpdatedExample_imp">Updated Example</a></h3>
+      <div style="margin-left: 2em;">
+        <p>
+          The fully updated example is shown below.  Note that:
+        </p>
+        <ul>
+          <li>
+            Modified lines are identified using {@code //----} markers.
+          </li>
+          <li>
+            Percentage complete is defined to use one decimal place.
+          </li>
+          <li>
+            Percentage complete is moved from the bar overlay to the note.
+            This is not necessary, but it is easier to see.
+          </li>
+        </ul>
+        <pre style="margin-left: +2em; border-style: solid; border-radius: 0.5em; width: 90%;"
+             >{@code     class PrimeNumbersTask extends
+            ProgressWorker<List<Integer>, Integer> {
+        private final JTextArea textArea;
+        private final int numbersToFind;
+        private final List<Integer> numbers;
+
+        PrimeNumbersTask(JTextArea destArea, int totalToFind) {
+            textArea = destArea;
+            numbersToFind = totalToFind;
+            // initialize generator
+            numbers = new ArrayList<>(numbersToFind);
+        }
+
+        @Override
+        public List<Integer> doInBackground() {
+            setProgressMax(numbersToFind);  //----
+            boolean notDone = true;
+            while (notDone && ! isCancelled()) {
+                int number = nextPrimeNumber();
+                numbers.add(number);
+                publish(number);
+                setProgressValue(numbers.size());   //----
+                notDone = (numbers.size() <  numbersToFind);
+            }
+            return numbers;
+        }
+
+        @Override
+        protected void process(List<Integer> chunks) {
+            for (int number : chunks) {
+                textArea.append(number + "\n");
+            }
+        }
+    }
+
+    // Application setup logic
+    private final JTextArea textArea = new JTextArea();
+    private PrimeNumbersTask task = null;
+
+    //---- begin multi-line change ----//
+    private final ProgressIndicator progressBar =
+        new ProgressIndicator(0, 100, true);
+
+    // potentially anywhere in application setup or section below
+    progressBar.getListener().setNoteStrGen(ProgressStringGenerator.Percent1);
+    progressBar.getListener().setEnabler(
+        new BooleanConsumer() {
+            @Override
+            public void accept(boolean t) {
+                if (t)
+                {
+                    try {
+                        printPrimeList(task.get());
+                    }
+                    catch (Exception  ex){
+                        informUser(ex);
+                    }
+                }
+                goButton.setEnabled(t);
+            }
+        });
+    //---- end multi-line change ----//
+
+    // Application start-action logic (N is application input)
+    task = new PrimeNumbersTask(textArea, N);
+    task.addPropertyChangeListener(progressBar);    //----
+    task.execute();
+}</pre>
+      </div>
     </div>
   </body>
 </html>

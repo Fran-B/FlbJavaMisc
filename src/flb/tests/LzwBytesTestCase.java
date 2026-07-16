@@ -616,12 +616,10 @@ public class LzwBytesTestCase extends TestCase
     /**
      * Creates an implementation name sequence prefix.
      *
-     * @param inputBitCount Number of significant bits in each input byte.
+     * @param cfg {@link LzwImpTestConfig} whose id-string should be turned
+     *      into a name prefix.
      *
-     * @param codeBitCount Maximum number of bits allowed in a
-     *      compression code.
-     *
-     * @return String {@link #getNamePfx}("Imp") + {@link #getImpNameId}
+     * @return String {@link #getNamePfx}("Imp") + {@code cfg.getLzwIdStr()}
      *
      ***********************************************************************
      */
