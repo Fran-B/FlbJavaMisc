@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240803
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -190,7 +188,7 @@ public class Reorder<E>
      * new list.
      *
      * Iteration will then proceed as follows:
-     * 
+     *
      *     for i = indexes from zero to the size of the first list segment
      *       for j = indexes from zero to the size of the "order" list
      *           get element i from from the segment identified by j
@@ -289,7 +287,7 @@ public class Reorder<E>
                     + Integer.toString(segLens.get(segId))
                     );
                 //*/
-            } 
+            }
         }
         // result to return
         List<E> result = new ArrayList<E>(listLen);
@@ -333,7 +331,7 @@ public class Reorder<E>
      * list.
      *
      * For example:
-     * 
+     *
      *   Input is sequence of integers from 1 to 16.
      *   Order is 9 5 7 3 11 13
      *   First is 0

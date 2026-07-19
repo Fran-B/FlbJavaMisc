@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20251008
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -318,7 +316,7 @@ public class TestSmallIntBitPacking extends TestCase
             mUnpacker.setValidator(this);
             mUnpacker.addAll(bytes);
         }
-        
+
     } /* class SizeController */
 
     /**
@@ -437,7 +435,7 @@ public class TestSmallIntBitPacking extends TestCase
         // packed bit buff empty/not
         // inListSize = 8 * (sbc % 8) produces empty bit buff (+/- 1 -> not)
         // delta = (32 < n) ? -1 : +1;
-        // 
+        //
         // Also need Validator tests
 
         /*
@@ -447,10 +445,10 @@ public class TestSmallIntBitPacking extends TestCase
              2: bc=2 need 6 | bc=4 need 4
              3: bc=7 need 1 | bc=2 need 6
              4: bc=4 need 4 | bc=0
-             5: bc=1 need 7 | 
-             6: bc=6 need 2 | 
-             7: bc=3 need 5 | 
-             8: bc=0        | 
+             5: bc=1 need 7 |
+             6: bc=6 need 2 |
+             7: bc=3 need 5 |
+             8: bc=0        |
          */
         //* **
         int offset = 1;

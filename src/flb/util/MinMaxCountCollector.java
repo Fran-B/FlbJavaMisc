@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240310
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -83,7 +81,7 @@ public class MinMaxCountCollector<T extends Comparable<T>>
 
     /**
      * Constructor for class MinMaxCountCollector
-     * 
+     *
      * Initializes current Minimum and Maximum values with the given
      * initial values.
      *
@@ -102,7 +100,7 @@ public class MinMaxCountCollector<T extends Comparable<T>>
 
     /**
      * Constructor for class MinMaxCountCollector using a MinMaxCollector.
-     * 
+     *
      * Initializes current Minimum and Maximum values with the values
      * from a given MinMaxCollector.
      *
@@ -156,7 +154,7 @@ public class MinMaxCountCollector<T extends Comparable<T>>
     /**
      * Compares a given value to the current minimum and maximum
      * values and increments the appropriate count values.
-     * 
+     *
      * @param val value to check.
      *
      ***********************************************************************
@@ -175,7 +173,7 @@ public class MinMaxCountCollector<T extends Comparable<T>>
 
     /**
      * Calls incrementCount() for each member of a given Collection.
-     * 
+     *
      * @param values Collection of values to increment from.
      *
      * @param <V> Child-type of T in the values Collection.

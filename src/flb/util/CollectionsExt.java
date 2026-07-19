@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260115
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -43,14 +41,14 @@ import java.util.ListIterator;
  *
  * <p>
  *
- * This interface contains a number of methods, that operate on a 
+ * This interface contains a number of methods, that operate on a
  * {@link Collection} or {@link List},
  * that are similar to methods found in those objects and/or
  *
  * {@link String}.  The difference between the built-in methods and those
  * provided herein is that the ones provided here are more flexible because
  * they use {@link FunctionalInterface}  {@link Predicate}, and/or
- * 
+ *
  * {@link Iterator} objects to facilitate their functionality.  See the
  * table below for some comparisons.
  *
@@ -58,43 +56,43 @@ import java.util.ListIterator;
  * <table border="1" style="margin-left: 1em;">
  *  <caption>Comparison between Java and local implementations</caption>
  *   <tr>
- *     <th>Java</th>  
- *     <th>Herein</th>  
+ *     <th>Java</th>
+ *     <th>Herein</th>
  *   </tr>
  *   <tr>
  *     <td>
  *       {@link Collection#addAll}<br/>
  *       or {@link List#addAll(Collection)}, etc.
- *     </td>  
+ *     </td>
  *     <td>
  *       {@link #addAllTo}
- *     </td>  
+ *     </td>
  *   </tr>
  *   <tr>
  *     <td>
  *       {@link Collection#contains}<br/>
  *       or {@link List#contains}, etc.
- *     </td>  
+ *     </td>
  *     <td>
  *       {@link #containsMatch}<br/>
  *       {@link #containsNoMatch}<br/>...
- *     </td>  
+ *     </td>
  *   </tr>
  *   <tr>
  *     <td>
  *       {@link List#indexOf}
- *     </td>  
+ *     </td>
  *     <td>
  *       {@link #indexOf}
- *     </td>  
+ *     </td>
  *   </tr>
  *   <tr>
  *     <td>
  *       {@link List#lastIndexOf}
- *     </td>  
+ *     </td>
  *     <td>
  *       {@link #lastIndexOf}
- *     </td>  
+ *     </td>
  *   </tr>
  *
  * </table>
@@ -103,9 +101,9 @@ import java.util.ListIterator;
 public interface CollectionsExt
 {
     /**
-     * Appends all of the elements returned by the specified 
+     * Appends all of the elements returned by the specified
      *
-     * {@link Iterator} to specified collection using its 
+     * {@link Iterator} to specified collection using its
      * {@link Collection#add} method.
      *
      * <p>
@@ -116,7 +114,7 @@ public interface CollectionsExt
      * {@link Collection#add}, or its replacement in the specific
      * {@link Collection} implementation being used, for the list of possible
      * exceptions and the reasons for them.
-     * 
+     *
      *
      * </p>
      *
@@ -143,7 +141,7 @@ public interface CollectionsExt
      * Determines if a {@link Collection} contains a matching item as
      * defined by a given {@link Predicate} function.  This will return true
      * if the given "{@link Predicate} test" returns true for an item in the
-     * 
+     *
      * {@link Collection}.
      *
      * <p>
@@ -154,7 +152,7 @@ public interface CollectionsExt
      * integer value.  That predicate would look something like:
      *
      * </p>
-     * 
+     *
      * <pre>{@code
      *     Predicate<Integer> isByteSized = i -> ((int)(i.byteValue()) != i.intValue());
      * }</pre>
@@ -205,7 +203,7 @@ public interface CollectionsExt
      * as defined by a given {@link Predicate} function.  This will return
      * false if the given "{@link Predicate} test" returns true for an item
      * in the
-     * 
+     *
      * {@link Collection}.
      *
      * <p>
@@ -251,7 +249,7 @@ public interface CollectionsExt
     /**
      * Obtains the first "matching" item in a {@link Collection} as defined
      * by a given {@link Predicate} function.
-     * 
+     *
      * This will iterate through the items in the collection and return the
      * first one that the given "{@link Predicate} test" returns true for.
      * It will return null when the {@link Predicate} returns false for all

@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240113
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -211,7 +209,7 @@ public class DataReviewDialog extends JDialog
     public void show(Collection<String> lines)
     {
         this.show(lines, "Data", true);
-        
+
     } /* show */
 
     /**
@@ -231,7 +229,7 @@ public class DataReviewDialog extends JDialog
     public void show(Collection<String> lines, String title)
     {
         this.show(lines, title, true);
-        
+
     } /* show */
 
     /**
@@ -270,7 +268,7 @@ public class DataReviewDialog extends JDialog
     public void show(String data)
     {
         this.show(data, "Data", true);
-        
+
     } /* show */
 
     /**
@@ -288,7 +286,7 @@ public class DataReviewDialog extends JDialog
     public void show(String data, String title)
     {
         this.show(data, title, true);
-        
+
     } /* show */
 
     /**
@@ -321,7 +319,7 @@ public class DataReviewDialog extends JDialog
         mTextPanel.setText(data);
         this.pack();
         this.setVisible(true);
-        
+
     } /* show */
 
     private Box createButtonPanel()

@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260212
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -85,7 +83,7 @@ import java.util.Objects;
  *   </li>
  *   <li>
  *     Furthermore, the {@link #checkError}, {@link Closeable} and
- * 
+ *
  *     {@link Flushable} implementations simply call those interface
  *     implementations for the {@code writer} in use.
  *   </li>
@@ -176,8 +174,8 @@ public class DebugOutMgr implements Closeable, Flushable
     } /* DebugOutMgr */
 
     /**
-     * Constructor for class DebugOutMgr using a specified 
-     * 
+     * Constructor for class DebugOutMgr using a specified
+     *
      * {@link  PrintWriter}  with output  specifically  enabled  or not  and
      * default indentation control.
      *
@@ -193,8 +191,8 @@ public class DebugOutMgr implements Closeable, Flushable
     } /* DebugOutMgr */
 
     /**
-     * Constructor for class DebugOutMgr using a specified 
-     * 
+     * Constructor for class DebugOutMgr using a specified
+     *
      * {@link  PrintWriter}  with output  specifically  enabled  or not  and
      * initial indentation prefix.
      *
@@ -214,8 +212,8 @@ public class DebugOutMgr implements Closeable, Flushable
     } /* DebugOutMgr */
 
     /**
-     * Constructor for class DebugOutMgr using a specified 
-     * 
+     * Constructor for class DebugOutMgr using a specified
+     *
      * {@link PrintWriter} with output specifically enabled or not, and
      * specified indentation control.
      *
@@ -338,7 +336,7 @@ public class DebugOutMgr implements Closeable, Flushable
     } /* setEnabled */
 
     /**
-     * Indentation control method that 
+     * Indentation control method that
      *
      ***********************************************************************
      */

@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20251012
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -40,9 +38,9 @@ import javax.swing.SwingWorker;
 /**
  * Dialog that shows a {@link Component} that implements the
  * {@link PropertyChangeListener} interface.
- * 
+ *
  * When added as a {@link PropertyChangeListener} to a
- * 
+ *
  * {@link javax.swing.SwingWorker}, it will automatically open when the
  * worker starts and optionally close when the worker stops as well as
  * forward all change-events to the displayed component.

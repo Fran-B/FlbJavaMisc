@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240105
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -31,7 +29,7 @@ package flb.seq;
 /**
  * Object that implements a general Linear Congruential Generator (LCG) for
  * positive Integer values.
- * 
+ *
  * <p>
  *
  * A Linear Congruential Generator implements the equation:<br/>
@@ -494,8 +492,8 @@ public class LinearCongruentialGen
 
     /**
      * Gets the next value in the sequence as if a new range was applied.
-     * Note that using this method bypasses logic used to support the 
-     * 
+     * Note that using this method bypasses logic used to support the
+     *
      * {@link #hasNext} method, potentially causing iteration problems.
      *
      * Therefore, this method should not be called during iteration.
@@ -511,7 +509,7 @@ public class LinearCongruentialGen
      * because it performs the modulo operation as if the range was changed
      * rather than performing a double modulo operation.  Thus you get
      * (v%newRange) rather than ((v%range)%newRange) where
-     * 
+     *
      * v={@link #nextBaseVal}
      *
      * </p><p>

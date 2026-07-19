@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250429
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -307,7 +305,7 @@ public class TestCrc extends TestCase
                 );
         List<Byte> inputList2_24c = new LinkedList<>(inputList2);
         inputList2_24c.addAll(expList2_Crc24);
-        
+
 
         return Arrays.asList(
             new TestDef(
@@ -486,7 +484,7 @@ public class TestCrc extends TestCase
 
     /*
       Crc-16: 0102 p 1021 -> 1373
-      
+
       0000.0001.0000.0010.----.----.----.----
               1.0001.0000.0010.0001
               -----------------
@@ -496,12 +494,12 @@ public class TestCrc extends TestCase
                    0.0011.0010.0011.0001.---- = 0x2321
                        1.0001.0000.0010.0001
                        -----------------
-                       01.0000.0011.0101.001- 
+                       01.0000.0011.0101.001-
                         1.0001.0000.0010.0001
                         -----------------
                         0.0001.0011.0111.0011 = 0x1373
-                     
-      
+
+
       Crc-32: 0102 p 04C11DB7 -> ?
 
          0   4   C   1   1   D   B   7
@@ -518,10 +516,10 @@ public class TestCrc extends TestCase
                     100000100110000010001110110110111
                     ---------------------------------
                     001101101110011011111110101011001: = 0xDB9BFAB2
-                    00.1101.1111.1001.1011.1111.1010.1011.001: = 
+                    00.1101.1111.1001.1011.1111.1010.1011.001: =
                     100000100110000010001110110110111
                     ---------------------------------
-      
+
       Crc-32c: 0102 p 741B8CD7 -> ?
 
          7   4   1   B   8   C   D   7
@@ -545,11 +543,11 @@ public class TestCrc extends TestCase
 
 
                     001101101110011011111110101011001: = 0xDB9BFAB2
-                    00.1101.1111.1001.1011.1111.1010.1011.001: = 
-                    
+                    00.1101.1111.1001.1011.1111.1010.1011.001: =
+
                     ---------------------------------
               ....::::....::::....::::....::::
-      
+
       Crc-32d: 0102 p 814141AB -> ?
 
          8   1   4   1   4   1   A   B
@@ -582,18 +580,18 @@ public class TestCrc extends TestCase
                      ---------------------------------
                      000000011110000110111000111001111 = 0x03C371CF
                      0.0000.0011.1100.0011.0111.0001.1100.1111
-                    
+
                     ---------------------------------
                     001101101110011011111110101011001: = 0xDB9BFAB2
-                    00.1101.1111.1001.1011.1111.1010.1011.001: = 
-                    
+                    00.1101.1111.1001.1011.1111.1010.1011.001: =
+
                     ---------------------------------
 
       Crc-24: 0102 p 864CFB -> ?
 
          8   6   4   C   F   B
       100001100100110011111011
-      
+
          0   1   0   2zzzzZZZZzzzzZZZZzzzzZZZZ
       0000000100000010
              1100001100100110011111011
@@ -757,7 +755,7 @@ public class TestCrc extends TestCase
                                                                              ---------
                                                                              000110001 = 0x31
 
-                                                                           
+
 
 
       Crc-16: p 1021

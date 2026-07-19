@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20251213
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -40,16 +38,16 @@ package flb.data;
  * cases where a user interface would prefer to use a string representation
  * that is not valid as an enumeration member.
  *
- * 
+ *
  * </p><p>
- * 
+ *
  * This interface defines a method that allows a different string to be
  * used.  Enumerations being used where this interface is required, but find
  * the result of the {@link Enum#name} method adequate, need simply use that
  * for the implementation of said method.
- * 
+ *
  * </p><p>
- * 
+ *
  * This interface also provides a static "lookup" method for converting a
  * "string representation" into its enumeration member value.  Thus a
  * conversion from the representation string can be easily implemented.  An
@@ -63,7 +61,7 @@ public interface StringRepresentedEnum
 {
     /**
      * Gets the String representation of this enumeration instance.
-     * 
+     *
      * @return The String representation of this enumeration instance.
      *
      ***********************************************************************
@@ -84,7 +82,7 @@ public interface StringRepresentedEnum
      * @param repStr Representation-String to search for among the values.
      * @param values Array of enumeration values to search.
      *
-     * @return Instance from the array or null when no matching instance 
+     * @return Instance from the array or null when no matching instance
      *      exists.
      *
      ***********************************************************************
@@ -124,7 +122,7 @@ public interface StringRepresentedEnum
      * @param repStr Representation-String to search for among the values.
      * @param values Array of enumeration values to search.
      *
-     * @return Instance from the array or null when no matching instance 
+     * @return Instance from the array or null when no matching instance
      *      exists.
      *
      ***********************************************************************

@@ -1,7 +1,7 @@
 /**
  * @brief Define tests for rotation methods.
  *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240919
@@ -12,10 +12,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -23,7 +23,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -93,7 +92,7 @@ public class RotTest extends TestCase
                 //Input
                 //   0000 0001  1010 0101  0111 0111  0011 1100  1100 1111
                     (byte)0x01,(byte)0xA5,(byte)0x77,(byte)0x3C,(byte)0xCF);
-        List<List<Byte>> expBRL_1 = 
+        List<List<Byte>> expBRL_1 =
             Arrays.asList
             (
                 genByteList(
@@ -121,7 +120,7 @@ public class RotTest extends TestCase
                 //8  1010 0101  0111 0111  0011 1100  1100 1111  0000 0001
                     (byte)0xA5,(byte)0x77,(byte)0x3C,(byte)0xCF,(byte)0x01)
              );
-        List<List<Byte>> expBRR_1 = 
+        List<List<Byte>> expBRR_1 =
             Arrays.asList
             //I      0000 0001  1010 0101  0111 0111  0011 1100  1100 1111
             (
@@ -150,7 +149,7 @@ public class RotTest extends TestCase
                 //8  1100 1111  0000 0001  1010 0101  0111 0111  0011 1100
                     (byte)0xCF,(byte)0x01,(byte)0xA5,(byte)0x77,(byte)0X3C)
             );
-        List<List<Byte>> expERL_1 = 
+        List<List<Byte>> expERL_1 =
             //I     (byte)0x01,(byte)0xA5,(byte)0x77,(byte)0x3C,(byte)0xCF);
             Arrays.asList
             (
@@ -163,7 +162,7 @@ public class RotTest extends TestCase
                 genByteList(
                     (byte)0xCF,(byte)0x01,(byte)0xA5,(byte)0x77,(byte)0x3C)
             );
-        List<List<Byte>> expERR_1 = 
+        List<List<Byte>> expERR_1 =
             //I     0000 0001 1010 0101 0111 0111 0011 1100 1100 1111
             Arrays.asList
             (
@@ -258,7 +257,7 @@ public class RotTest extends TestCase
         public List<List<Byte>> mExpEleRotR;
 
         public RotTestCaseDef(
-            List<Byte> inputList, 
+            List<Byte> inputList,
             List<List<Byte>> expBitRotL,
             List<List<Byte>> expBitRotR,
             List<List<Byte>> expEleRotL,
@@ -272,7 +271,7 @@ public class RotTest extends TestCase
             mExpEleRotR = expEleRotR;
         }
     }
-    
+
     private boolean execTestCase(final RotTestCaseDef testInfo)
     {
         startTest("Test-Case " + Integer.toString(mCaseNum++));
@@ -392,7 +391,7 @@ public class RotTest extends TestCase
         public String mExpExceptMsg;
 
         public ByteRotTestCaseDef(
-            List<Byte> byteValList, 
+            List<Byte> byteValList,
             String expExceptMsg
             )
         {
@@ -524,7 +523,7 @@ public class RotTest extends TestCase
         {
             result &= execByteRotTestCase(thisCase);
         }
-        
+
         startTest("ExceptionChecks");
 
         for (ByteRotExceptionTestCaseDef thisCase : BYTE_BIT_ROT_EXCEPT_CASES)

@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260607
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -35,14 +33,14 @@ import java.util.function.Predicate;
  * <p>
  *
  * This interface contains a number of methods, that operate on an array,
- * that are similar to methods found in 
+ * that are similar to methods found in
  *
  * {@link String}, {@link java.util.Collections} or {@link java.util.List}.
- * 
+ *
  * The difference between the built-in methods and those
  * provided herein is that the ones provided here are more flexible because
  * they use a {@link FunctionalInterface}  {@link Predicate}
- * 
+ *
  * to facilitate their functionality.  See the table below for some
  * comparisons.
  *
@@ -50,14 +48,14 @@ import java.util.function.Predicate;
  * <table border="1" style="margin-left: 1em;">
  *  <caption>Comparison between Java and local implementations</caption>
  *   <tr>
- *     <th>Herein</th>  
- *     <th>Java</th>  
+ *     <th>Herein</th>
+ *     <th>Java</th>
  *   </tr>
  *   <tr>
  *     <td>
  *       {@link #containsMatch}<br/>
  *       {@link #containsNoMatch}<br/>...
- *     </td>  
+ *     </td>
  *     <td>
  *       {@link String#contains}<br/>
  *       or {@link java.util.Collection#contains}, etc.
@@ -66,20 +64,20 @@ import java.util.function.Predicate;
  *   <tr>
  *     <td>
  *       {@link #indexOf}
- *     </td>  
+ *     </td>
  *     <td>
  *       {@link String#indexOf}
  *       {@link java.util.List#indexOf}
- *     </td>  
+ *     </td>
  *   </tr>
  *   <tr>
  *     <td>
  *       {@link #lastIndexOf}
- *     </td>  
+ *     </td>
  *     <td>
  *       {@link String#lastIndexOf}
  *       {@link java.util.List#lastIndexOf}
- *     </td>  
+ *     </td>
  *   </tr>
  *
  * </table>
@@ -102,7 +100,7 @@ public interface ArraysExt
      * integer value.  That predicate would look something like:
      *
      * </p>
-     * 
+     *
      * <pre>{@code
      *     Predicate<Integer> isByteSized = i -> ((int)(i.byteValue()) != i.intValue());
      * }</pre>
@@ -200,7 +198,7 @@ public interface ArraysExt
     /**
      * Obtains the first "matching" item in a given array as defined
      * by a given {@link Predicate} function.
-     * 
+     *
      * This will iterate through the items in the array and return the
      * first one that the given "{@link Predicate} test" returns true for.
      * It will return null when the {@link Predicate} returns false for all
@@ -294,7 +292,7 @@ public interface ArraysExt
      *
      * This will modify {@code startIndex} when it is greater than or equal
      * to the length of array {@code a}.
-     * 
+     *
      * Therefore, {@link Integer#MAX_VALUE} can be used when the length is
      * not easily detetmined.
      *

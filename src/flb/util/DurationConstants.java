@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250126
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,18 +21,17 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
 package flb.util;
 
 /**
- * Interface of Duration conversion constants. 
+ * Interface of Duration conversion constants.
  *
  * This is simply a list of public constants.  An int is used for all
  * but smal values, less than 100.
- * 
+ *
  * Working in milli-seconds, a positive integer value (31 bits) can
  * contain a bit more than 596 hours, or 24 days.
  *
@@ -42,7 +40,7 @@ package flb.util;
  *
  * Therefore, integers are not used to hold more than "milli-seconds
  * per week" or "micro-seconds per minute".
- * 
+ *
  * Working in nano-seconds a "long integer" can hold more than a years
  * worth.  Therefore, a long is used for MICRO_SECONDS_PER_HOUR and
  * greater, as well as NANO_SECONDS_PER_MILLI_SECOND and greater.
@@ -154,24 +152,24 @@ public interface DurationConstants
         ((long)NANO_SECONDS_PER_MICRO_SECOND)
         * ((long)MICRO_SECONDS_PER_MILLI_SECOND);
     /** Number of nano-seconds in a second */
-    public static long NANO_SECONDS_PER_SECOND = 
+    public static long NANO_SECONDS_PER_SECOND =
         NANO_SECONDS_PER_MILLI_SECOND * MILLI_SECONDS_PER_SECOND;
 
     /** Number of nano-seconds in a minute */
-    public static long NANO_SECONDS_PER_MINUTE = 
+    public static long NANO_SECONDS_PER_MINUTE =
         NANO_SECONDS_PER_SECOND * SECONDS_PER_MINUTE;
     /** Number of nano-seconds in an hour */
-    public static long NANO_SECONDS_PER_HOUR = 
+    public static long NANO_SECONDS_PER_HOUR =
         NANO_SECONDS_PER_MINUTE * MINUTES_PER_HOUR;
     /** Number of nano-seconds in a day */
-    public static long NANO_SECONDS_PER_DAY = 
+    public static long NANO_SECONDS_PER_DAY =
         NANO_SECONDS_PER_HOUR * HOURS_PER_DAY;
     /** Number of nano-seconds in a week */
-    public static long NANO_SECONDS_PER_WEEK = 
+    public static long NANO_SECONDS_PER_WEEK =
         NANO_SECONDS_PER_DAY * DAYS_PER_WEEK;
 
     /*
      ***********************************************************************
      */ ///@}
-    
+
 }

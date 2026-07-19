@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2023 Francis L. Belliveau 
+ * Copyright (C) 2023 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20231121
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -114,7 +112,7 @@ public interface UiGlobals
     /**
      * Creates a Dimension with the largest of the the member values from a
      * given group of dimensions.
-     * 
+     *
      * The returned dimension will contain the largest width and largest
      * height of those found in the given dimensions.  A new Dimension
      * instance will be created even if only one dimension is supplied.
@@ -158,7 +156,7 @@ public interface UiGlobals
     /**
      * Creates a Dimension with the larger of the the member values from a
      * given pair of dimensions.
-     * 
+     *
      * The returned dimension will contain the largest width and
      * largest height of those found in the given dimensions.
      *

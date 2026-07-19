@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250214
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -203,7 +201,7 @@ public class XmlBuilder
         String name, Collection<XmlAttribute> attributes)
     {
         addEmptyElement(name, toAttributeArray(attributes));
-        
+
     } /* addEmptyElement */
 
     /**
@@ -266,7 +264,7 @@ public class XmlBuilder
      * collection of attributes.
      *
      * <p>
-     * This must later be closed using a {@link #popCurrentElement()}, or 
+     * This must later be closed using a {@link #popCurrentElement()}, or
      * {@link #popElements(int)}, method call.
      * </p>
      * @param name String containing the name for the new element.
@@ -287,7 +285,7 @@ public class XmlBuilder
      * attributes.
      *
      * <p>
-     * This must later be closed using a {@link #popCurrentElement()}, or 
+     * This must later be closed using a {@link #popCurrentElement()}, or
      * {@link #popElements(int)}, method call.
      * </p>
      * @param name String containing the name for the new element.
@@ -401,7 +399,7 @@ public class XmlBuilder
     } /* popElements */
 
     /**
-     * 
+     *
      *
      ***********************************************************************
      */
@@ -409,11 +407,11 @@ public class XmlBuilder
     {
         this.popAllElements();
         return mContent.toString();
-        
+
     } /* toString */
 
     /* *
-     * 
+     *
      *
      ***********************************************************************
      * /
@@ -422,7 +420,7 @@ public class XmlBuilder
     } /* createPreambleVersionEncodingring * /
 
     /* *
-     * 
+     *
      *
      ***********************************************************************
      * /
@@ -469,7 +467,7 @@ public class XmlBuilder
     } /* StringmakeXmlCompatible */
 
     /* *
-     * 
+     *
      *
      ***********************************************************************
      * /
@@ -478,7 +476,7 @@ public class XmlBuilder
     } /* isValidNameStart * /
 
     /* *
-     * 
+     *
      *
      ***********************************************************************
      * /

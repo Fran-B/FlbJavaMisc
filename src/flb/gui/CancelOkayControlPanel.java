@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260618
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -71,9 +69,9 @@ import flb.gui.UiGlobals;
  * <div style="margin-left: +2em;"><p>
  *
  * Data validation is a specialized feature that uses a
- * 
+ *
  * {@link BooleanSupplier} where one might expect that a
- * 
+ *
  * {@link java.util.function.Predicate} would be used.  This is because this
  * control cannot access the "data" that requires validation.  However, the
  * caller can easily create the needed {@link BooleanSupplier} from an
@@ -274,8 +272,8 @@ public class CancelOkayControlPanel extends Box implements UiGlobals
      * Initializes state as ready for accepting button actions.
      *
      * This should be called within the owner's setVisible method to
-     * initialize the state of this object to ensure that 
-     * 
+     * initialize the state of this object to ensure that
+     *
      * {@link #isCancelled} returns the correct value.
      *
      * This actually sets the state to "cancelled" so that "okay" can

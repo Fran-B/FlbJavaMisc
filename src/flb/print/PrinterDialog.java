@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250321
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -105,7 +103,7 @@ public class PrinterDialog extends JDialog implements UiGlobals
     //private static final int H_SPACE = 2;
     /* * Vertical space between components */
     //private static final int V_SPACE = 2;
-    
+
     private final JComboBox<PrintService> mPrinterSelectCombo =
         new JComboBox<>();
     private final JComboBox<Integer> mCopyCountCombo = new JComboBox<>();
@@ -162,7 +160,7 @@ public class PrinterDialog extends JDialog implements UiGlobals
         result.add(Box.createHorizontalGlue());
 
         return result;
-        
+
     } /* createNorthPanel */
 
     private Box createSouthPanel()
@@ -212,7 +210,7 @@ public class PrinterDialog extends JDialog implements UiGlobals
             });
 
         return result;
-        
+
     } /* createSouthPanel */
 
     private Box createHorizBox(String label, JComponent component)
@@ -313,7 +311,7 @@ public class PrinterDialog extends JDialog implements UiGlobals
         mDocument = null;
         mJobName = null;
         mPrintServices = null;
-        
+
     } /* promptPrint */
 
     /**
@@ -423,7 +421,7 @@ public class PrinterDialog extends JDialog implements UiGlobals
                     //* debug:
                     if (debugAttributes)
                     {
-                        DataReviewDialog dbgDlg = 
+                        DataReviewDialog dbgDlg =
                             new DataReviewDialog(mOwner);
                         dbgDlg.show(
                             dbgBuff.toString(), "Print Attribute Debug");

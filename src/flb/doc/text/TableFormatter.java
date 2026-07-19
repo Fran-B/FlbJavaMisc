@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250318
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -117,7 +115,7 @@ public class TableFormatter
             return mColLineLengths.getMax();
         }
     } /* class ColContentWidthInfo */
-    
+
     private List<ColContentWidthInfo> mColContentWidthInfo = null;
     //private List<MinMaxCollector<Integer>> mColCharCounts = null;
     //private List<MinMaxCollector<Integer>> mColWordSizes = null;
@@ -180,7 +178,7 @@ public class TableFormatter
 
     /**
      * Clears all currently determined column widths forcing them to be
-     * recreated the next time 
+     * recreated the next time
      * {@link #getFormattedTable}
      * is called.
      *
@@ -324,7 +322,7 @@ public class TableFormatter
             genRowDelim(colsPerSect, maxColWidth, '-');
         RowGroup headerLines =
             renderRows(
-                getHeadingInfo(), colsPerSect, maxColWidth, rowDelim, 
+                getHeadingInfo(), colsPerSect, maxColWidth, rowDelim,
                 genRowDelim(colsPerSect, maxColWidth, '='));
         int minTableLineCount = 2; // top plus bottom line
         int headingHeight = headerLines.getHeight();
@@ -971,7 +969,7 @@ public class TableFormatter
                     if (minWidthTotal <= maxColWidth)
                     {
                         // There is room to dial things back
-                        
+
                     }
                 }
             }
@@ -1006,7 +1004,7 @@ public class TableFormatter
         if (null == mColContentWidthInfo)
         {
             mColContentWidthInfo = new LinkedList<>();
-            
+
             for (List<TableCellContentInfo> thisRow : getHeadingInfo())
             {
                 collectContentSizeInfo(thisRow);

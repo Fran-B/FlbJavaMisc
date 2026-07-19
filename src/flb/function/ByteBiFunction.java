@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260117
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -42,7 +40,7 @@ R - the type of the result of the function
 Methods:
     default <V> BiFunction<T,U,V> andThen(
         Function<? super R,? extends V> after)
- 
+
         Returns a composed function that first applies this function
         to its input, and then applies the after function to the
         result.
@@ -103,8 +101,8 @@ requires:
         interface ByteTransformFunction<T> { byte apply(T); }
         so
     default <V> Function<V,R> compose(ByteTransformFunction<? super V> before)
-        
-        
+
+
 
     static <T> Function<T,T> identity()
         Returns a function that always returns its input argument.
@@ -118,13 +116,13 @@ requires:
  * Represents a function that accepts two primitive byte arguments and
  * produces a result. This is the two-arity specialization of
  *
- * {@link java.util.function.Function}.  
+ * {@link java.util.function.Function}.
  *
  * <p>
  *
- * This is a {@link FunctionalInterface} whose functional method is 
- * {@link #apply}.  
- * 
+ * This is a {@link FunctionalInterface} whose functional method is
+ * {@link #apply}.
+ *
  * @param <R> The type of the result of the function.
  *
  * @see java.util.function.BiFunction

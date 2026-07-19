@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240117
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -59,8 +57,8 @@ import flb.seq.SeqCollectionOrd;
  *
  * The concept is to define a mapping that allows for encode() and decode()
  * methods that accept a character and return a character in order to remap
- * characters during either an encoding or decoding process.  
- * 
+ * characters during either an encoding or decoding process.
+ *
  * The encode() method only accepts a "valid character" and is
  * guaranteed to return a character that is not in the Bad-Set.
  *
@@ -74,7 +72,7 @@ import flb.seq.SeqCollectionOrd;
  * appear to be invalid, they can be used to further obscure the
  * mapping of frequently used characters by mapping some frequently
  * used characters to multiple "invalid character" replacements.
- * 
+ *
  ***************************************************************************
  */
 public class CharMap
@@ -105,7 +103,7 @@ public class CharMap
      * The supplied list of characters (charList) becomes the only valid
      * characters in the map.  The "Bad Set" contains characters that valid
      * characters are not allowed to be mapped to.
-     * 
+     *
      * Overload lists can also be supplied to group a valid character
      * with some invalid characters that can also be used to represent
      * it.  This will then generate multiple mappings to represent the
@@ -378,7 +376,7 @@ public class CharMap
                 + overloadCh.toString()
                 + "'.");
         }
-        String msgPfx = 
+        String msgPfx =
             "Invalid attempt to overload '"
             + overloadCh.toString()
             + "' with ";

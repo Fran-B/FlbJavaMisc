@@ -32,11 +32,11 @@
       the script interpreter.
     </p>
     <p>
-      Earliest form of encryption is "symbol replacememt" dating back as
-      far as 1900 BC.  That can generally be cracked using "frequency
-      analysis", but a "polymorphic cypher" version can be used to thwart
-      that cracking method.  Various polymorphic schemes continued to be as
-      recently as WW-II.
+      Earliest form of encryption is "symbol replacememt" dating back as far
+      as 1900 BC.  That can generally be cracked using "frequency analysis",
+      but a "polymorphic cypher" version can be used to thwart that cracking
+      method.  Various polymorphic schemes continued to used be as recently as
+      WW-II.
     </p>
     <p>
       A form of this is provided by the {@link AsciiSub} and
@@ -63,6 +63,47 @@
           S-boxes 32 times in parallel.
         </p>
       </div>
+    </div>
+    <h2>Package Usage</h2>
+    <div style="margin-left: 1em;">
+      <p>
+        The basic steps involved to create an encryption scheme using
+        elements of this package are:
+      </p>
+      <ul>
+        <li>
+          Create an implementation for the {@link AbstractPwdKeyListMgr}.
+          This must convert a password string into lists of bytes.
+
+          <br/>That might start with conversion to bytes using
+          something like
+
+          {@link flb.ascii.CompactAscii} if the password is pure
+          ASCII, or a custom implementation of
+
+          {@link flb.ascii.AsciiMethods#strToByteList} using either
+          UTF-8 or UTF-16 character sets.  One might then compress
+          that result, and/or use some of those bytes to generate
+          random sequences then create more lists using
+
+          {@link Rotations} and {Reorder} classes.
+
+          <br><b>Note</b> that there is no need to ba able to reverse
+          the password text transformations used to create the lists.
+          However, it is important that they be repeatable using only
+          password content to create variability.
+        </li>
+        <li>
+          Create an implementation for the {@link AbstractEncMgr} that
+          instantiates the {@link AbstractPwdKeyListMgr} and uses those lists
+          to define {@link AbstractEncStep} instances and pass them to an
+          {@link EncScriptMgr} instance.
+
+          <br/>The {@code decode()} and {@code encode()} implementations
+          need only call the script generator, then call the equivalent
+          method of the {@link EncScriptMgr} instance.
+        </li>
+      </ul>
     </div>
   </body>
 </html>

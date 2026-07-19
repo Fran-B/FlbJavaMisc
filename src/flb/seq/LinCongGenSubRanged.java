@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240430
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -46,7 +44,7 @@ package flb.seq;
  * number of sequential values within the sequence.
  *
  * </p><p>
- * 
+ *
  * It is thought that if such an LCG were defined for a range larger
  * than the desired range, then the overall generated sequence would
  * continue beyond just the numbers in the sequence.
@@ -72,7 +70,7 @@ package flb.seq;
  *     </ul>
  *   </li>
  *   <li>
- *     LCG(P1 = <code>19</code>, P2 = <code>7</code>, Range = <code>16</code>): 
+ *     LCG(P1 = <code>19</code>, P2 = <code>7</code>, Range = <code>16</code>):
  *     <ul>
  *       <li>
  *         Produces sequence: <code>0, 7,12,11, 8,15, 4, 3, 0, 7,12,11, 8, 15, 4, 3</code>
@@ -83,7 +81,7 @@ package flb.seq;
  *     </ul>
  *   </li>
  *   <li>
- *     LCG(P1 = <code>29</code>, P2 = <code>7</code>, Range = <code>16</code>): 
+ *     LCG(P1 = <code>29</code>, P2 = <code>7</code>, Range = <code>16</code>):
  *     <ul>
  *       <li>
  *         Produces sequence: <code>14, 13, 0, 7, 2, 1, 4, 11, 6, 5, 8, 15, 10, 9, 12, 3</code>
@@ -101,7 +99,7 @@ package flb.seq;
  * <p>
  *
  * Clearly that does not look very useful since the subrange works out to
- * repeat the same sequence.  However, that is likely because 
+ * repeat the same sequence.  However, that is likely because
  * <code>(range % 4) = 0</code>
  *
  * </p><p>
@@ -111,7 +109,7 @@ package flb.seq;
  * </p>
  * <ul>
  *   <li>
- *     LCG(P1=<code>31</code>, P2=<code>7</code>, Range=<code>15</code>): 
+ *     LCG(P1=<code>31</code>, P2=<code>7</code>, Range=<code>15</code>):
  *     <ul>
  *       <li>
  *         Produces sequence: <code>10, 2, 9, 1, 8, 0, 7, 14, 6, 13, 5, 12, 4, 11, 3</code>
@@ -126,7 +124,7 @@ package flb.seq;
  *     </ul>
  *   </li>
  *   <li>
- *     LCG(P1=<code>103</code>, P2=<code>7</code>, Range=<code>17</code>): 
+ *     LCG(P1=<code>103</code>, P2=<code>7</code>, Range=<code>17</code>):
  *     <ul>
  *       <li>
  *         Produces sequence: <code>10, 0, 7, 14, 4, 11, 1, 8, 15, 5, 12, 2, 9, 16, 6, 13, 3</code>

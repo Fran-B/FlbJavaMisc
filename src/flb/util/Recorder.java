@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20251022
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -37,14 +35,14 @@ package flb.util;
  * <!-- fake header entries to remove doc errors -->
  * <h2 style="border-width: 0px; margin: -1em 0px -1em 0px; padding: 0px 0px 0px 0px;"></h2>
  * <h3 style="border-width: 0px; margin: -1em 0px -1em 0px; padding: 0px 0px 0px 0px;"></h3>
- * 
+ *
  * <h4>Progress Updating</h4>
  * <div style="margin-left: 2em;">
  *
  * When one wants a computationally intensive method to be capable of
  * reporting progress to a "progress display".  Such a method could accept a
  * Recorder&lt;Integer&gt; that fires a
- * 
+ *
  * {@link java.beans.PropertyChangeEvent} to update a "progress" property.
  *
  * The implementation inside a {@link javax.swing.SwingWorker} would look
@@ -100,7 +98,7 @@ package flb.util;
  *       Recorder<Void, Integer> recorder)
  *   {
  *      List<Integer> result = new LinkedList<Integer>();
- *      
+ *
  *      for (int i = start; (i <= limit) && (0 < i); i += 2)
  *      {
  *          if (isPrime(i, primeList))

@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250323
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -43,7 +41,7 @@ import javax.print.DocFlavor;
  * know the {@link DocFlavor} of the document in order to find the printers
  * that are available for printing that type of document.  That sets the
  * first requirement of a PrintDocument: it must be able to supply its
- * "flavor" to the dialog.  
+ * "flavor" to the dialog.
  *
  * This is handled by implementing the {@link #getFlavor} method.
  *
@@ -51,11 +49,11 @@ import javax.print.DocFlavor;
  *
  * There is also the possibility that the document to be printed contains
  * properties such as the expected paper size and orientation.  Therefore,
- * there must be a means of providing that to the dialog as well.  
+ * there must be a means of providing that to the dialog as well.
  *
  * <!--
- * This is handled by implementing the 
- * 
+ * This is handled by implementing the
+ *
  * {@link #getPrintCharacteristics} method.
  * @todo Add requirement for {@code getPrintCharacteristics()} method.
  * -->
@@ -90,7 +88,7 @@ import javax.print.DocFlavor;
  * preview".  The means of accomplishing this are less than obvious, so this
  * implementation requires that the document perform that task.  That is the
  * purpose of the {@link #showPreview} method.  As with the
- * 
+ *
  * {@link #getPrintDoc} method, {@link #showPreview} must be provided with
  * the same arguments so that it can determine how to present said preview
  * in a manner that potentially shows multiple document pages printed per

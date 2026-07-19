@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2026 Francis L. Belliveau 
+ * Copyright (C) 2026 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20260120
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -35,16 +33,16 @@ import java.util.Objects;
  * returns no result.
  *
  * This is the primitive type specialization of
- * 
+ *
  * {@link java.util.function.Consumer}
- * 
+ *
  * for byte. Unlike most other functional interfaces, ByteConsumer is
  * expected to operate via side-effects.
  *
  * <p>
  *
- * This is a {@link FunctionalInterface} whose functional method is 
- * {@link #accept}.  
+ * This is a {@link FunctionalInterface} whose functional method is
+ * {@link #accept}.
  *
  * @see java.util.function.Consumer
  *
@@ -65,7 +63,7 @@ public interface ByteConsumer
     /**
      * Returns a composed {@link ByteConsumer} that performs, in sequence,
      * this operation followed by the {@code after} operation.
-     * 
+     *
      * If performing either operation throws an exception, it is relayed to
      * the caller of the composed operation. If performing this operation
      * throws an exception, the after operation will not be performed.

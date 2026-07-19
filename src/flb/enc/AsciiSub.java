@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2025 Francis L. Belliveau 
+ * Copyright (C) 2025 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20250222
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -372,7 +370,7 @@ public class AsciiSub
          * Maximum U is 31
          * 2 alternatives is adequate
          * more than 3 is excessive
-         * 
+         *
          *  U | U/2 | u/2 | U/3 | u/3 | p/3 | P/3 | C |U/C,U%C| A
          * ---+-----+-----+-----+-----+-----+-----+---+-------+---
          *  0 |  0  |  0  |  0  |  0  |  0  |  1  | 0 |  -, 0 | 0
@@ -381,7 +379,7 @@ public class AsciiSub
          *  3 |  1  |  2  |  1  |  1  |  1  |  2  | 2 |  1, 1 | 2,1
          *  4 |  2  |  2  |  1  |  1  |  2  |  2  | 2 |  2, 0 | 2,2
          *  5 |  2  |  3  |  1  |  2  |  2  |  2  | 2 |  2, 1 | 3,2
-         *  switch from p/3 to P/3 
+         *  switch from p/3 to P/3
          *  6 |  3  |  3  |  2  |  2  |  2  |  3  | 3 |  2, 0 | 2,2,2
          *  7 |  3  |  4  |  2  |  2  |  3  |  3  | 3 |  2, 1 | 3,2,2
          *  8 |  4  |  4  |  2  |  3  |  3  |  3  | 3 |  2, 2 | 3,3,2
@@ -397,17 +395,17 @@ public class AsciiSub
          * 18 |  9  |  9  |  6  |  6  |  6  |  7  | 7 |  2, 4 | 3,3,3,3,2,2
          * 19 |  9  | 10  |  6  |  6  |  7  |  7  | 7 |  2, 5 | 3,3,3,3,3,2
          * 20 | 10  | 10  |  6  |  7  |  7  |  7  | 7 |  2, 6 | 3,3,3,3,3,3
-         * 21 | 10  | 11  |  7  |  7  |  7  |  8  | 8 |  2, 5 | 
-         * 22 | 11  | 11  |  7  |  7  |  8  |  8  | 8 |  2, 6 | 
-         * 23 | 11  | 12  |  7  |  8  |  8  |  8  | 8 |  2, 7 | 
-         * 24 | 12  | 12  |  8  |  8  |  8  |  9  | 9 |  2, 6 | 
-         * 25 | 12  | 13  |  8  |  8  |  9  |  9  | 9 |  2, 7 | 
-         * 26 | 13  | 13  |  8  |  9  |  9  |  9  | 9 |  2, 8 | 
-         * 27 | 13  | 14  |  9  |  9  |  9  | 10  |10 |  2, 7 | 
-         * 28 | 14  | 14  |  9  |  9  | 10  | 10  |10 |  2, 8 | 
-         * 29 | 14  | 15  |  9  | 10  | 10  | 10  |10 |  2, 9 | 
-         * 30 | 15  | 15  | 10  | 10  | 10  | 11  |11 |  2, 8 | 
-         * 31 | 15  | 16  | 10  | 10  | 11  | 11  |11 |  2, 9 | 
+         * 21 | 10  | 11  |  7  |  7  |  7  |  8  | 8 |  2, 5 |
+         * 22 | 11  | 11  |  7  |  7  |  8  |  8  | 8 |  2, 6 |
+         * 23 | 11  | 12  |  7  |  8  |  8  |  8  | 8 |  2, 7 |
+         * 24 | 12  | 12  |  8  |  8  |  8  |  9  | 9 |  2, 6 |
+         * 25 | 12  | 13  |  8  |  8  |  9  |  9  | 9 |  2, 7 |
+         * 26 | 13  | 13  |  8  |  9  |  9  |  9  | 9 |  2, 8 |
+         * 27 | 13  | 14  |  9  |  9  |  9  | 10  |10 |  2, 7 |
+         * 28 | 14  | 14  |  9  |  9  | 10  | 10  |10 |  2, 8 |
+         * 29 | 14  | 15  |  9  | 10  | 10  | 10  |10 |  2, 9 |
+         * 30 | 15  | 15  | 10  | 10  | 10  | 11  |11 |  2, 8 |
+         * 31 | 15  | 16  | 10  | 10  | 11  | 11  |11 |  2, 9 |
          */
         if (0 > mOverloadCount)
         {

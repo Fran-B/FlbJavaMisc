@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240224
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -64,7 +62,7 @@ public class PlotTestPanel extends PlotPanel
     {
         this.setMinimumSize(new Dimension(20, 20));
         this.setPreferredSize(new Dimension(150,150));
-        
+
     } /* PlotTestPanel */
 
     /**
@@ -192,7 +190,7 @@ public class PlotTestPanel extends PlotPanel
         else {
             needUpdate = true;
         }
-        
+
         if (mExtent.getHeight() > extH){
             extH = (int)mExtent.getHeight();
         }
@@ -260,7 +258,7 @@ public class PlotTestPanel extends PlotPanel
         int mgnYDimVal = 2 * MARGIN_Y;
         int nDimVal = mScale * mValues.size();
         int xnDimVal = mScale * mMaxVal;
-        
+
         Dimension nVsDim =
             new Dimension(mgnXDimVal + nDimVal, mgnYDimVal + xnDimVal);
         Dimension xnVsDim =
@@ -299,7 +297,7 @@ public class PlotTestPanel extends PlotPanel
         g.fillRect(
             transformX(x, maxVal), transformY(y, maxVal), side, side);
     }
-    
+
     private int transformX(int x, int max)
     {
         return (MARGIN_X + (mValScale * x));

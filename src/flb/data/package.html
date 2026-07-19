@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-US" class="no-js">
+  <head>
+    <title>flb.data package</title>
+    <meta name="Title" content="flb.data package">
+    <meta name="Description" content="flb.data package">
+    <meta name="Keywords" content="flb.data package">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="siteid" content="us">
+    <meta name="countryid" content="US">
+    <meta name="robots" content="index, follow">
+    <meta name="country" content="United States">
+    <meta name="Language" content="en">
+    <!--meta name="Updated Date" content="2019-03-04T20:06:36Z"-->
+  </head>
+  <body>
+    <p>
+      This package contains a number of classes that allow for abstract
+      manipulation of simple data values as well as a container for collecting
+      it in a "mapped" mannner.  This has proven useful for storing and
+      retrieveing specific property values using string storage mechanisms. It
+      would not be difficult to duplicate this functionality in another
+      language thereby allowing for sharing such values between different
+      applications.  The following list categorizes the functionality of the
+      provided classes.
+    </p>
+    <ul>
+      <li>
+        {@link GenericDataContainer} the "container" that maps value "names",
+        in string form to "values".
+      </li>
+      <li>
+        {@link GenericDataValue} the "value" object type stored by the
+        container.
+      </li>
+      <li>
+        {@link GenericDataAccessor} provides an interface mechanism that
+        contains a name ans associated value.
+
+        This simplifies accessing lists of values, by providing list
+        conversion methods, and allows for implementing abstract value
+        interfaces.
+      </li>
+      <li>
+        {@link StringRepresentedEnum} defines an interface, that can be
+        implemented by a standard enumeration class, in order to enumerate
+        strings that are not valid as enumeration member identifiers.  These
+        can be use for both value-keys, and values themselves.
+      </li>
+    </ul>
+  </body>
+</html>

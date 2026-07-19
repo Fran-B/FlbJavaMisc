@@ -1,6 +1,5 @@
 /**
- *
- * Copyright (C) 2024 Francis L. Belliveau 
+ * Copyright (C) 2024 Francis L. Belliveau
  *
  * @author Francis L. Belliveau
  * @since 20240120
@@ -11,10 +10,10 @@
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +21,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
- * 
  *
  ***************************************************************************
  */
@@ -37,7 +35,7 @@ import java.util.Collection;
  *
  * This takes a Collection of items and and converts its entries into
  * a list that is iterated into an infinite sequence of items.
- * 
+ *
  * The items are returned in the ordered sequence "indexes" returned
  * by the LinearCongruentialGen (LCG) in use.  It is expected
  * that LCG will produce an infinite sequence of values that repeats
@@ -65,7 +63,7 @@ public class SeqCollectionLcg<T> implements SequenceBoundable<T>
      * "indexed" during the sequence.  Thus this will be immune to
      * changes to the original collection, but not changes to its
      * entries.
-     * 
+     *
      * Likewise, the LCG will be cloned in order to create similar
      * independence.  Since the LCG will be used to produce
      * "collection indexes", its range may be modified to match the
