@@ -124,11 +124,11 @@ public class MultiStringFieldDialog extends JDialog
     /**
      * Sets the information to be shown and potentially modified.
      *
-     * @param data List of entry information (strings) to operate upon.
+     * @param data Collection of entry information (strings) to operate upon.
      *
      *************************************************************************
      */
-    public void setInfo(List<String> data)
+    public void setInfo(Collection<String> data)
     {
         mContentPanel.setContent(data);
         this.pack();

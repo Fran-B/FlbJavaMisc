@@ -46,6 +46,25 @@ package flb.progressBars;
 public interface ProgressIncrementer
 {
     /**
+     * Increases the current progress value by the given amount.
+     *
+     * The default implementation iterates {@code amount} time calling
+     * {@link #incrementProgress}.  Therefore, zero or negative
+     * amounts will cause no increase.
+     *
+     * @param amount Amount to add to the current progress value.
+     *
+     ***********************************************************************
+     */
+    public default void increaseProgressBy(int amount)
+    {
+        for (int i = 0; i < amount; ++i)
+        {
+            incrementProgress();
+        }
+    } /* increaseProgressBy */
+
+    /**
      * Adds one to the current progress value and fires the event needed to
      * publish the new value.
      *

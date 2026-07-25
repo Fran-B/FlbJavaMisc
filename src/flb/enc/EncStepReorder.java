@@ -30,6 +30,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import flb.progressBars.ProgressIncrementer;
+//import flb.util.TimePoint; // DBG_TIME
 
 /**
  * Transform step that reorders the bytes in the input list.
@@ -39,6 +40,9 @@ import flb.progressBars.ProgressIncrementer;
  */
 public class EncStepReorder extends AbstractEncNextStep implements StepMgr
 {
+    /* * Set true to produce timing output */
+    //private static final boolean DBG_TIME = true;
+
     private final LinkedList<AbstractReorderEncStep> mStepList;
 
     private ProgressIncrementer mProgInc = StepMgr.validIncrementer(null);
@@ -118,6 +122,7 @@ public class EncStepReorder extends AbstractEncNextStep implements StepMgr
         throws EncTransformException
     {
         List<Integer> result = new LinkedList<>();
+        //TimePoint startTime = new TimePoint(); // DBG_TIME
 
         for (int i = 0; i < indexCnt; ++i)
         {
@@ -126,8 +131,18 @@ public class EncStepReorder extends AbstractEncNextStep implements StepMgr
         //private final List<AbstractReorderEncStep> mStepList;
         for (AbstractReorderEncStep thisStep : mStepList)
         {
+            //startTime.setNow(); // DBG_TIME
             result = thisStep.reorder(result);
             mProgInc.incrementProgress();
+            /*
+            if (DBG_TIME)
+            {
+                System.out.println(
+                    "  -- elapsed = "
+                    + startTime.getElapsedTime().toHmsString()
+                    +" for "
+                    + thisStep.getClass().toString());
+            } //*/
         }
         return result;
     } /* reorder */

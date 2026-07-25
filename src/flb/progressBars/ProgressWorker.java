@@ -248,6 +248,19 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     } /* getPropertyValue */
 
     /**
+     * {@inheritDoc}
+     ***********************************************************************
+     */
+    @Override
+    public void increaseProgressBy(int amount)
+    {
+        if (0 < amount)
+        {
+            this.setProgressValue(this.getProgressValue() + amount);
+        }
+    } /* increaseProgressBy */
+
+    /**
      * Calls {@link #setProgressValue} with a value that is one more than
      * the value returned by the {@link #getProgressValue} method.
      *

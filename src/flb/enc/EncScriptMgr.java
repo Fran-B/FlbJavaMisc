@@ -31,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import flb.progressBars.ProgressIncrementer;
+//import flb.util.TimePoint; // DBG_TIME
 
 /**
  * Script manager for a sequence of {@link AbstractEncStep}
@@ -65,6 +66,9 @@ public class EncScriptMgr implements StepMgr
 {
     /** Set true to produce debug output */
     private static final boolean DBG_PROC = false;
+
+    /* * Set true to produce timing output */
+    //private static final boolean DBG_TIME = true;
 
     /** List of steps to execute */
     private final LinkedList<AbstractEncStep> mEncSteps = new LinkedList<>();
@@ -148,11 +152,18 @@ public class EncScriptMgr implements StepMgr
         Iterator<AbstractEncStep> scriptIt = mEncSteps.descendingIterator();
         int stepNum = 0;
         int theSize = 0;
+        //TimePoint beginTime = new TimePoint(); // DBG_TIME
+        //TimePoint startTime = new TimePoint(); // DBG_TIME
 
         this.setProgressIncrementer(progInc);
 
         mProgInc.setProgressMax(this.getStepCount());
 
+        /*
+        if (DBG_TIME && !DBG_PROC)
+        {
+            System.out.println("esSM.decode...");
+        } //*/
         if (DBG_PROC)
         {
             System.out.println(
@@ -165,6 +176,7 @@ public class EncScriptMgr implements StepMgr
         while (scriptIt.hasNext())
         {
             AbstractEncStep thisStep = scriptIt.next();
+            //startTime.setNow(); // DBG_TIME
 
             if (DBG_PROC)
             {
@@ -209,8 +221,24 @@ public class EncScriptMgr implements StepMgr
                     + thisStep.getClass().toString()
                     + "...");
             }
+            /*
+            if (DBG_TIME)
+            {
+                System.out.println(
+                    "-- elapsed = "
+                    + startTime.getElapsedTime().toHmsString()
+                    +" for "
+                    + thisStep.getClass().toString());
+            } //*/
             mProgInc.incrementProgress();
         }
+        /*
+        if (DBG_TIME)
+        {
+            System.out.println(
+                "---esSM.decode total = "
+                + beginTime.getElapsedTime().toHmsString());
+        } //*/
         return result;
     } /* decode */
 
