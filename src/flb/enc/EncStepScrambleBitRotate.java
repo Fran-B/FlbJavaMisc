@@ -29,6 +29,8 @@ package flb.enc;
 import java.util.LinkedList;
 import java.util.List;
 
+import flb.progressBars.ProgressIncrementer;
+import flb.progressBars.ProgressIncReducer;
 import flb.util.DataMethods;
 
 /**
@@ -68,11 +70,16 @@ import flb.util.DataMethods;
  * </p>
  ***************************************************************************
  */
-public class EncStepScrambleBitRotate extends AbstractEncNextStep
+public class EncStepScrambleBitRotate
+    extends AbstractEncNextStep implements StepMgr
 {
+    private static final int CONTENT_PROG_COUNT = 16;
     private final List<Byte> mBitCounts;
     private final List<List<Integer>> mOffsetLists;
     private final boolean mRotLeftFirst;
+
+    /** {@link ProgressIncrementer} to use during operations. */
+    private ProgressIncrementer mProgInc = StepMgr.validIncrementer(null);
 
     /**
      * Constructor for class EncStepScrambleBitRotate
@@ -112,6 +119,8 @@ public class EncStepScrambleBitRotate extends AbstractEncNextStep
         final int bcSize = mBitCounts.size();
         final int olSize = mOffsetLists.size();
         boolean rotLeft = mRotLeftFirst;
+        ProgressIncReducer progInc =
+            new ProgressIncReducer(CONTENT_PROG_COUNT, inSize, mProgInc);
         /*
         System.out.println(
             "ESSBR.enc("
@@ -147,8 +156,11 @@ public class EncStepScrambleBitRotate extends AbstractEncNextStep
                 rotate(thisList, bitCount, rotLeft);
                 //dumpBytes("    became", thisList);
                 replaceBytes(input, j, offsets, thisList);
+                progInc.incrementProgress();
             }
+            progInc.reset();
             rotLeft = !rotLeft;
+            //mProgInc.incrementProgress();
         }
         return result;
 
@@ -165,6 +177,8 @@ public class EncStepScrambleBitRotate extends AbstractEncNextStep
         final int olSize = mOffsetLists.size();
         boolean rotLeft =
             (0 == (olSize & 1)) ? mRotLeftFirst : !mRotLeftFirst;
+        ProgressIncReducer progInc =
+            new ProgressIncReducer(CONTENT_PROG_COUNT, inSize, mProgInc);
         /*
         System.out.println(
             "ESSBR.dec("
@@ -176,7 +190,6 @@ public class EncStepScrambleBitRotate extends AbstractEncNextStep
             + "..."
             );
         //*/
-
         for (int i = olSize - 1; i >= 0; --i)
         {
             List<Integer> offsets = mOffsetLists.get(i);
@@ -200,8 +213,11 @@ public class EncStepScrambleBitRotate extends AbstractEncNextStep
                 rotate(thisList, bitCount, rotLeft);
                 //dumpBytes("    became", thisList);
                 replaceBytes(input, j, offsets, thisList);
+                progInc.incrementProgress();
             }
+            progInc.reset();
             rotLeft = !rotLeft;
+            //mProgInc.incrementProgress();
         }
         return result;
 
@@ -290,5 +306,30 @@ public class EncStepScrambleBitRotate extends AbstractEncNextStep
     private static int createIndex(int val, int len)
     {
         return val % len;
+    }
+
+    /*
+     ***********************************************************************
+     * StepMgr implementation
+     ***********************************************************************
+     */
+    /**
+     * {@inheritDoc}
+     ***********************************************************************
+     */
+    @Override
+    public int getStepCount()
+    {
+        return mOffsetLists.size() * CONTENT_PROG_COUNT;
+    }
+
+    /**
+     * {@inheritDoc}
+     ***********************************************************************
+     */
+    @Override
+    public void setProgressIncrementer(ProgressIncrementer progInc)
+    {
+        mProgInc = StepMgr.validIncrementer(progInc);
     }
 }

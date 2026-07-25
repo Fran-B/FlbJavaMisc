@@ -235,7 +235,12 @@ public interface Rotations
     } /* doBitRotRight */
 
     /**
-     * Rotates a List of elements a number of entry-places.
+     * Rotates a List of elements a number of entry-places (indexes).
+     *
+     * For example: rotate a list of 10 elements 3 places
+     * <pre>{@code     Input   = 0123456789
+     *    isLeft  = 3456789012
+     *    !isLeft = 7890123456}</pre>
      *
      * @param container List of elements to rotate.
      * @param places Number of entry-places to rotate (0..size-1).
