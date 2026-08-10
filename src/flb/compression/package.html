@@ -15,16 +15,20 @@
     <meta name="Updated Date" content="2026-05-28">
   </head>
   <body>
+    <p>
+      Classes to support data compression mechanisms.
+    </p>
     <h2>Overview</h2>
     <div style="margin-left: 2em;">
       <p>
-        These classes exist to support for data compression techniques.  The
-        {@link LzwBytes} class provides the main mechanism that compresses or
-        decompresses bytes of information using a custom LZW compression
-        mechanism.  The {@link LzwNibbles} class provides an example of how
-        the {@link LzwBytes} class might be extended in order to separate each
-        byte into a pair of {@code 4-bit} nibbles in an attempt to reduce the
-        size of the initial dictionary.
+        The {@link LzwBytes} class provides the main mechanism that
+        compresses or decompresses bytes of information using a custom
+        LZW compression mechanism.  The {@link LzwNibbles} class
+        provides an example of how the {@link LzwBytes} class might be
+        extended in order to separate each byte into a pair of {@code
+        4-bit} nibbles in an attempt to reduce the size of the initial
+        dictionary.  Other classes exist mainly to support specialized
+        usage.
       </p>
 
       <h3>Regarding LzwNibbles</h3>

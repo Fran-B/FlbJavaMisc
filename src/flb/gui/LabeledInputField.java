@@ -26,6 +26,7 @@
  */
 package flb.gui;
 
+import java.awt.Dimension;
 import java.util.function.Function;
 import java.util.List;
 import java.util.LinkedList;
@@ -90,6 +91,78 @@ public class LabeledInputField extends JPanel
         this.add(Box.createHorizontalStrut(MIN_SPACE));
 
     } /* LabeledInputField */
+
+    /**
+     * Gets the "maximum" size of this input text field.
+     *
+     * @return The "maximum" size of this input text field.
+     *
+     ***********************************************************************
+     */
+    public Dimension getFieldMaximumSize()
+    {
+        return mTextField.getMaximumSize();
+    }
+
+    /**
+     * Gets the "minimum" size of this input text field.
+     *
+     * @return The "minimum" size of this input text field.
+     *
+     ***********************************************************************
+     */
+    public Dimension getFieldMinimumSize()
+    {
+        return mTextField.getMinimumSize();
+    }
+
+    /**
+     * Gets the "preferred" size of this input text field.
+     *
+     * @return The "preferred" size of this input text field.
+     *
+     ***********************************************************************
+     */
+    public Dimension getFieldPreferredSize()
+    {
+        return mTextField.getPreferredSize();
+    }
+
+    /**
+     * Sets the "maximum" size of this input text field.
+     *
+     * @param size New "maximum" size of this input text field.
+     *
+     ***********************************************************************
+     */
+    public void setFieldMaximumSize(Dimension size)
+    {
+        mTextField.setMaximumSize(size);
+    }
+
+    /**
+     * Sets the "minimum" size of this input text field.
+     *
+     * @param size New "minimum" size of this input text field.
+     *
+     ***********************************************************************
+     */
+    public void setFieldMinimumSize(Dimension size)
+    {
+        mTextField.setMinimumSize(size);
+    }
+
+    /**
+     * Sets the "preferred" size of this input text field.
+     *
+     * @param size New "preferred" size of this input text field.
+     *
+     ***********************************************************************
+     */
+    public void setFieldPreferredSize(Dimension size)
+    {
+        mTextField.setPreferredSize(size);
+    }
 
     /**
      * Gets the text currently contained in the text field.
