@@ -11,6 +11,8 @@ runs:
   using: "composite"
   steps:
     - name: create-dir
+      shell: bash
       run: mkdir -p '${{inputs.dir_name}}'
     - name: clean-dir
+      shell: bash
       run: rm -rf '${{inputs.dir_name}}/*'
