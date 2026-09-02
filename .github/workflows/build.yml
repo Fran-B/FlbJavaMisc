@@ -28,6 +28,10 @@ env:
   GEN_DOC_DIR: ./DOX
   RELEASE_TAG: v${{ inputs.version }}
   TAG_FOUND: NA
+  PROJ_NAME: flbJavaMisc
+  #JAR_NAME: ${{ PROJ_NAME }}.jar
+  
+  
 
 jobs:
 
@@ -72,6 +76,25 @@ jobs:
         else
           echo "exists=false" >> $GITHUB_OUTPUT
           echo "TAG_FOUND=false" >>$GITHUB_ENV
+        fi
+
+    - name: Set Jar name
+      run: |
+        VAR_ID=JAR_NAME
+        if ${{ inputs.version != '' }}; then
+          echo "$VAR_ID=${{ env.PROJ_NAME }}_vTest.jar" >>$GITHUB_ENV
+        else
+          echo "$VAR_ID=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar" >>$GITHUB_ENV
+        fi
+
+    - name: Set Doc name
+      run: |
+        VAR_ID=DOC_NAME
+        VAL_PFX=${{ env.PROJ_NAME }}_Documentation_
+        if ${{ inputs.version != '' }}; then
+          echo "$VAR_ID=${VAL_PFX}vTest" >>$GITHUB_ENV
+        else
+          echo "$VAR_ID=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}" >>$GITHUB_ENV
         fi
 
     - name: Cond found
@@ -143,6 +166,12 @@ jobs:
 
     steps:
     - run: echo "Tag_Found=${{ env.TAG_FOUND }}"
+
+    - name: Show-setup
+      run: |
+        echo "Jar Name is ${{ env.JAR_NAME }}"
+        echo "Doc Name is ${{ env.DOC_NAME }}"
+
     - name: Cond found
       #if: setup_tests.steps.check-git-tag.outputs.exists == 'true'
       run: echo "Tag was found"
