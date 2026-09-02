@@ -100,8 +100,8 @@ jobs:
           echo "$VAR_ID=${VAL_PFX}vTest" >> $GITHUB_ENV
           echo "$VAR_ID=${VAL_PFX}vTest"
         else
-          echo "${{ VAR_ID }}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}" >> $GITHUB_ENV
-          echo "${{ VAR_ID }}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}"
+          echo "${VAR_ID}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}" >> $GITHUB_ENV
+          echo "${VAR_ID}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}"
         fi
 
     - name: Cond found
