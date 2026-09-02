@@ -131,7 +131,7 @@ public class XmlBuilder
     public void clear()
     {
         mContent.delete(0, mContent.length());
-        mIndentMgr.clear();
+        mIndentMgr.popAll();
     }
 
     /**

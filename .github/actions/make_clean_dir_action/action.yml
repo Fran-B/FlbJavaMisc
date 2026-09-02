@@ -1,0 +1,16 @@
+name: make_clean_dir
+description: Action to create a directory when missing or delete all content.
+
+inputs:
+  dir_name:
+    description: 'Directory Name'
+    required: true
+    type: string
+
+runs:
+  using: "composite"
+  steps:
+    - name: create-dir
+      run: mkdir -p '${{inputs.dir_name}}'
+    - name: clean-dir
+      run: rm -rf '${{inputs.dir_name}}/*'

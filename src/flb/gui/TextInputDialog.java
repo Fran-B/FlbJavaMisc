@@ -163,62 +163,8 @@ public class TextInputDialog extends JDialog implements UiGlobals
 
     } /* TextInputDialog */
 
-    /* *** OBSOLETE
-    private Box createButtonPanel()
-    {
-        Box box = Box.createHorizontalBox();
-        box.add(Box.createHorizontalGlue());
-
-        JButton thisButton = null;
-
-        thisButton = new JButton("Okay");
-        thisButton.addActionListener(new OkayActionListener(this));
-        box.add(thisButton);
-        box.add(Box.createHorizontalGlue());
-
-        thisButton = new JButton("Cancel");
-        thisButton.addActionListener(new CancelActionListener(this));
-        box.add(thisButton);
-        box.add(Box.createHorizontalGlue());
-
-        return box;
-
-    } /* createButtonPanel * /
-
-    private class CancelActionListener implements ActionListener
-    {
-        private final JDialog mParent;
-
-        public CancelActionListener(JDialog parent)
-        {
-            mParent = parent;
-        }
-        public void actionPerformed(ActionEvent e)
-        {
-            mParent.setVisible(false);
-        }
-
-    } /* CancelActionListener * /
-
-    private class OkayActionListener implements ActionListener
-    {
-        private final JDialog mParent;
-
-        public OkayActionListener(JDialog parent)
-        {
-            mParent = parent;
-        }
-        public void actionPerformed(ActionEvent e)
-        {
-            mIsOkay = true;
-            mParent.setVisible(false);
-        }
-
-    } /* OkayActionListener * /
-    **** OBSOLETE end **** */
-
     /**
-     * Displays this dialog with a given prompt text.
+     * Displays this dialog with a given prompt text and no default.
      *
      * @param promptStr Single line of text to use as a prompt.
      *
@@ -229,11 +175,39 @@ public class TextInputDialog extends JDialog implements UiGlobals
      */
     public String requestUserInput(String promptStr)
     {
+        return requestUserInput(promptStr, null);
+    } /* TextInputDialog */
+
+    /**
+     * Displays this dialog with a given prompt text.
+     *
+     * @param promptStr Single line of text to use as a prompt.
+     *
+     * @param defaultVal Text to use as the default value; may be null.
+     *
+     * @return String containing the user input text, null when user
+     *      cancelled.
+     *
+     ***********************************************************************
+     */
+    public String requestUserInput(String promptStr, String defaultVal)
+    {
         String result = null;
         mPromptDisplay.setText(promptStr);
-        mTextPanel.setText("");
-        //mIsOkay = false;
+        if (null == defaultVal)
+        {
+            mTextPanel.setText("");
+        }
+        else
+        {
+            mTextPanel.setText(defaultVal);
+        }
         mButtonPanel.initializeState();
+
+        //System.out.println("before: " + getSize().toString());
+        this.pack();
+        this.validate();
+        //System.out.println(" after: " + getSize().toString());
 
         this.setVisible(true);
 

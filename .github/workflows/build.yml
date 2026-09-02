@@ -23,10 +23,9 @@ on:
   #  using: 'node24'
   #  main: 'main.js'
 
-#env:
-#  runs:
-#    using: 'node24'
-#    main: 'main.js'
+env:
+  GEN_CODE_DIR: ./obj
+  GEN_DOC_DIR: ./DOX
 
 jobs:
 
@@ -39,15 +38,15 @@ jobs:
     - id: setup
       uses: ./.github/actions/java_setup_action
 
-    - run: echo "🎉 The job was triggered by ${{ github.actor }}."
-    - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
-    - run: echo "🔎 The name of the branch is ${{ github.ref }} and repository is ${{ github.repository }}."
+    - run: echo "This job was triggered by ${{ github.actor }}."
+    - run: echo "This job is now running on a ${{ runner.os }} server hosted by GitHub!"
+    - run: echo "The name of the branch is ${{ github.ref }} and repository is ${{ github.repository }}."
     - name: Check out repository code
       uses: actions/checkout@v6
-    - run: echo "💡 The ${{ github.repository }} repository has been cloned to the runner."
-    - run: echo "🖥️ The workflow is now ready to test your code on the runner."
-    - run: echo "🍏 The job's curren status is ${{ job.status }}."
-      
+    - run: echo "The ${{ github.repository }} repository has been cloned to the runner."
+    - run: echo "The workflow is now ready to test your code on the runner."
+    - run: echo "The job's current status is ${{ job.status }}."
+
     - name: check pwd
       run: pwd
     - name: check content
@@ -57,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository code
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
     - id: setup
       uses: ./.github/actions/java_setup_action
 
@@ -67,10 +66,14 @@ jobs:
       env:
         BUILD_TYPE: ${{ inputs.build_type }}
         VERSION: ${{ inputs.version }}
-    - name: create obj
-      run: mkdir -p ./obj
-    - name: clean obj
-      run: rm -rf ./obj/*
+    - name: create/clean obj
+      uses: ./.github/actions/make_clean_dir_action
+      with:
+        dir_name: ${{ env.GEN_CODE_DIR }}
+    #- name: create obj
+    #  run: mkdir -p ./obj
+    #- name: clean obj
+    #  run: rm -rf ./obj/*
     - name: check java
       run: javac --version
     - name: compile
@@ -83,7 +86,7 @@ jobs:
 
     steps:
     - name: Check out repository code
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
     - id: setup
       uses: ./.github/actions/java_setup_action
 
@@ -91,10 +94,14 @@ jobs:
       run: pwd
     - name: check content
       run: ls -al ../*
-    - name: create DOX
-      run: mkdir -p ./DOX
-    - name: clean DOX
-      run: rm -rf ./DOX/*
+    - name: create/clean DOX
+      uses: ./.github/actions/make_clean_dir_action
+      with:
+        dir_name: ${{ env.GEN_DOC_DIR }}
+    #- name: create DOX
+    #  run: mkdir -p ./DOX
+    #- name: clean DOX
+    #  run: rm -rf ./DOX/*
     - name: gen doc
       run: javadoc -quiet -tag todo -Xmaxwarns 200 -d 'DOX' -sourcepath './src' -subpackages flb | cat
       # piping to cat hides error-code returned by javadoc

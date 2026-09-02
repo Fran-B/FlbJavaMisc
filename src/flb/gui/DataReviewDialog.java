@@ -144,19 +144,43 @@ public class DataReviewDialog extends JDialog
         Window owner, String pwd, ModalityType modalityType)
     {
         super(owner, "Data", modalityType);
-        setupFileChooser(pwd);
+        setFileChooserDir(pwd);
         setupUi();
 
     } /* DataReviewDialog */
 
-    private void setupFileChooser(String pwd)
+    /**
+     * Sets the current directory for the file-chooser used by the "save"
+     * option.
+     *
+     * @param dir {@link File} identifying the directory for file chooser;
+     *      ignores null.
+     *
+     ***********************************************************************
+     */
+    public void setFileChooserDir(File dir)
     {
-        //System.out.println("DRD(" + pwd + ")");
-        if (null != pwd)
+        if (null != dir)
         {
-            mChooser.setCurrentDirectory(new File(pwd));
+            mChooser.setCurrentDirectory(dir);
         }
-    } /* setupFileChooser */
+    } /* setFileChooserDir */
+
+    /**
+     * Sets the current directory for the file-chooser used by the "save"
+     * option.
+     *
+     * @param dir String containing directory for file chooser; ignores null.
+     *
+     ***********************************************************************
+     */
+    public void setFileChooserDir(String dir)
+    {
+        if (null != dir)
+        {
+            setFileChooserDir(new File(dir));
+        }
+    } /* setFileChooserDir */
 
     private void setupUi()
     {

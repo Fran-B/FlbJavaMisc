@@ -87,6 +87,9 @@ public enum CommonMenuItemEnum
 
     /** Help->Help */
     Help(       CommonMenuCategoryEnum.Help, "Help",      'H',  "&H"),
+
+    /** ?->Test uses T for accelerator and mnemonic */
+    Test(       /*CommonMenuCategoryEnum.Test*/null, "Test",      'T',  "&T"),
     ;
     private final CommonMenuCategoryEnum mMenuId;
     private final String mText;
