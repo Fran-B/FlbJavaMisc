@@ -27,10 +27,11 @@ env:
   GEN_CODE_DIR: ./obj
   GEN_DOC_DIR: ./DOX
   RELEASE_TAG: v${{ inputs.version }}
+  TAG_FOUND: NA
 
 jobs:
 
-  setup:
+  setup_tests:
     runs-on: ubuntu-latest
 
     steps:
@@ -58,8 +59,28 @@ jobs:
     - name: check if tag exists
       id: check-git-tag
       run: |
-        echo "Check tag ${{ env.RELEASE_TAG }}"
-        
+        TAG_ID=${{ env.RELEASE_TAG }}
+        echo "Checking tag ${{ env.RELEASE_TAG }}"
+        echo "     tag id =$TAG_ID"
+        if ${{ inputs.version != '' }} then
+          echo "exists=na" >> $GITHUB_OUTPUT
+          echo "TAG_FOUND=na" >>$GITHUB_ENV
+          #elif git rev-parse "${{ env.RELEASE_TAG }}" >/dev/null 2>&1; then
+        elif git rev-parse "$TAG_ID" >/dev/null 2>&1; then
+          echo "exists=true" >> $GITHUB_OUTPUT
+          echo "TAG_FOUND=true" >>$GITHUB_ENV
+        else
+          echo "exists=false" >> $GITHUB_OUTPUT
+          echo "TAG_FOUND=false" >>$GITHUB_ENV
+        fi
+
+    - name: Cond found
+      if: steps.check-git-tag.outputs.exists == 'true'
+      run: echo "Tag was found"
+    - name: Cond not found
+      if: steps.check-git-tag.outputs.exists != 'true'
+      run: echo "Tag was NOT found"
+    #
 
   build:
     runs-on: ubuntu-latest
@@ -116,11 +137,19 @@ jobs:
       # piping to cat hides error-code returned by javadoc
 
   deploy_release:
-    needs: [build, doc]
-    if: ${{ inputs.version != '' }}
+    needs: [build, doc, setup_tests]
+    #if: ${{ inputs.version != '' }}
     runs-on: ubuntu-latest
 
     steps:
-      - run: echo "Version is '${{inputs.version}}'"
-      - run: echo "Deployment steps not yet coded in workflow."
+    - run: echo "Tag_Found=${{ env.TAG_FOUND }}"
+    - name: Cond found
+      #if: setup_tests.steps.check-git-tag.outputs.exists == 'true'
+      run: echo "Tag was found"
+    - name: Cond not found
+      #if: steps.check-git-tag.outputs.exists != 'true'
+      run: echo "Tag was NOT found"
+    
+    - run: echo "Version is '${{inputs.version}}'"
+    - run: echo "Deployment steps not yet coded in workflow."
 
