@@ -100,20 +100,6 @@ jobs:
         echo "Jar name is '$JAR_NAME'"
         echo "Doc name is '$DOC_NAME'"
 
-    - name: Set Doc name
-      id: create-doc-name
-      run: |
-        VAR_ID=DOC_NAME
-        VAL_PFX=${{ env.PROJ_NAME }}_Documentation_
-        if ${{ inputs.version == '' }}; then
-          echo "$VAR_ID=${VAL_PFX}vTest" >> $GITHUB_OUTPUT
-          echo "$VAR_ID=${VAL_PFX}vTest"
-        else
-          echo "${VAR_ID}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}" >> $GITHUB_OUTPUT
-          echo "${VAR_ID}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}"
-        fi
-        echo "Doc name is '$DOC_NAME'"
-
     - name: Cond found
       if: steps.check-git-tag.outputs.exists == 'true'
       run: echo "Tag was found"
