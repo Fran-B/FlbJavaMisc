@@ -40,8 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       TAG_FOUND: ${{ steps.check-git-tag.outputs.TAG_FOUND }}
-      JAR_NAME: ${{ steps.create-jar-name.outputs.JAR_NAME }}
-      DOC_NAME: ${{ steps.create-doc-name.outputs.DOC_NAME }}
+      JAR_NAME: ${{ steps.create-names.outputs.JAR_NAME }}
+      DOC_NAME: ${{ steps.create-names.outputs.DOC_NAME }}
 
     steps:
     - name: Check out repository code
@@ -85,24 +85,20 @@ jobs:
           echo "TAG_FOUND=false"
         fi
 
-    - name: Set Jar name
-      id: create-jar-name
+    - name: Create names
+      id: create-names
       run: |
-        VAR_ID=JAR_NAME
-        NO_VER_SFX=vTest
         VER_SFX=na
         if ${{ inputs.version == '' }}; then
-          #echo "$VAR_ID=${{ env.PROJ_NAME }}_${NO_VER_SFX}.jar" >> $GITHUB_OUTPUT
-          #echo "$VAR_ID=${{ env.PROJ_NAME }}_${NO_VER_SFX}.jar"
           VER_SFX=vTest
         else
-          #echo "$VAR_ID=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar" >> $GITHUB_OUTPUT
-          #echo "$VAR_ID=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar"
           VER_SFX=${{ env.RELEASE_TAG}}_${{ inputs.build_type }}
         fi
+        echo "JAR_NAME=${{ env.PROJ_NAME }}_${VER_SFX}.jar" >> $GITHUB_OUTPUT
+        echo "DOC_NAME=${{ env.PROJ_NAME }}_Documentation_${VER_SFX}" >> $GITHUB_OUTPUT
         echo "Ver sfx is '${VER_SFX}'"
-        echo "$VAR_ID=${{ env.PROJ_NAME }}_${VER_SFX}.jar" >> $GITHUB_OUTPUT
         echo "Jar name is '$JAR_NAME'"
+        echo "Doc name is '$DOC_NAME'"
 
     - name: Set Doc name
       id: create-doc-name
