@@ -66,7 +66,7 @@ jobs:
         TAG_ID=${{ env.RELEASE_TAG }}
         echo "Checking tag ${{ env.RELEASE_TAG }}"
         echo "     tag id =$TAG_ID"
-        if ${{ inputs.version != '' }}; then
+        if ${{ inputs.version == '' }}; then
           echo "exists=na" >> $GITHUB_OUTPUT
           echo "TAG_FOUND=na" >> $GITHUB_ENV
           #elif git rev-parse "${{ env.RELEASE_TAG }}" >/dev/null 2>&1; then
@@ -81,24 +81,24 @@ jobs:
     - name: Set Jar name
       run: |
         VAR_ID=JAR_NAME
-        if ${{ inputs.version != '' }}; then
-          echo "$VAR_ID=${{ env.PROJ_NAME }}_vTest.jar" >> $GITHUB_ENV
-          echo "$VAR_ID=${{ env.PROJ_NAME }}_vTest.jar"
+        if ${{ inputs.version == '' }}; then
+          echo "${{VAR_ID}}=${{ env.PROJ_NAME }}_vTest.jar" >> $GITHUB_ENV
+          echo "${{VAR_ID}}=${{ env.PROJ_NAME }}_vTest.jar"
         else
-          echo "$VAR_ID=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar" >> $GITHUB_ENV
-          echo "$VAR_ID=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar"
+          echo "${{VAR_ID}}=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar" >> $GITHUB_ENV
+          echo "${{VAR_ID}}=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar"
         fi
 
     - name: Set Doc name
       run: |
         VAR_ID=DOC_NAME
         VAL_PFX=${{ env.PROJ_NAME }}_Documentation_
-        if ${{ inputs.version != '' }}; then
-          echo "$VAR_ID=${VAL_PFX}vTest" >> $GITHUB_ENV
-          echo "$VAR_ID=${VAL_PFX}vTest"
+        if ${{ inputs.version == '' }}; then
+          echo "${{ VAR_ID }}=${{ VAL_PFX }}vTest" >> $GITHUB_ENV
+          echo "${{ VAR_ID }}=${{ VAL_PFX }}vTest"
         else
-          echo "$VAR_ID=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}" >> $GITHUB_ENV
-          echo "$VAR_ID=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}"
+          echo "${{ VAR_ID }}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}" >> $GITHUB_ENV
+          echo "${{ VAR_ID }}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}"
         fi
 
     - name: Cond found
