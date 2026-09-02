@@ -62,7 +62,7 @@ jobs:
         TAG_ID=${{ env.RELEASE_TAG }}
         echo "Checking tag ${{ env.RELEASE_TAG }}"
         echo "     tag id =$TAG_ID"
-        if ${{ inputs.version != '' }} then
+        if ${{ inputs.version != '' }}; then
           echo "exists=na" >> $GITHUB_OUTPUT
           echo "TAG_FOUND=na" >>$GITHUB_ENV
           #elif git rev-parse "${{ env.RELEASE_TAG }}" >/dev/null 2>&1; then
