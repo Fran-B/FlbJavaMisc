@@ -27,15 +27,16 @@ env:
   GEN_CODE_DIR: ./obj
   GEN_DOC_DIR: ./DOX
   RELEASE_TAG: v${{ inputs.version }}
-  TAG_FOUND: NA
   PROJ_NAME: flbJavaMisc
-  #JAR_NAME: ${{ PROJ_NAME }}.jar
-  
+  # The following are temporary until replaced by the env_setup job
+  TAG_FOUND: NA
+  JAR_NAME: lib.jar
+  DOC_NAME: javaDoc
   
 
 jobs:
 
-  setup_tests:
+  env_setup:
     runs-on: ubuntu-latest
 
     steps:
@@ -52,7 +53,6 @@ jobs:
     - name: Check out repository code
       uses: actions/checkout@v6
     - run: echo "The ${{ github.repository }} repository has been cloned to the runner."
-    - run: echo "The workflow is now ready to test your code on the runner."
     - run: echo "The job's current status is ${{ job.status }}."
 
     - name: check pwd
@@ -160,17 +160,16 @@ jobs:
       # piping to cat hides error-code returned by javadoc
 
   deploy_release:
-    needs: [build, doc, setup_tests]
+    #needs: [build, doc, env_setup]
+    needs: [env_setup]
     #if: ${{ inputs.version != '' }}
     runs-on: ubuntu-latest
 
     steps:
+    - run: echo "Version is '${{inputs.version}}'"
+    - run: echo "Jar Name is ${{ env.JAR_NAME }}"
+    - run: echo "Doc Name is ${{ env.DOC_NAME }}"
     - run: echo "Tag_Found=${{ env.TAG_FOUND }}"
-
-    - name: Show-setup
-      run: |
-        echo "Jar Name is ${{ env.JAR_NAME }}"
-        echo "Doc Name is ${{ env.DOC_NAME }}"
 
     - name: Cond found
       #if: setup_tests.steps.check-git-tag.outputs.exists == 'true'
@@ -178,7 +177,6 @@ jobs:
     - name: Cond not found
       #if: steps.check-git-tag.outputs.exists != 'true'
       run: echo "Tag was NOT found"
-    
-    - run: echo "Version is '${{inputs.version}}'"
+
     - run: echo "Deployment steps not yet coded in workflow."
 
