@@ -113,6 +113,16 @@ public class IndentationMgr
     } /* pop */
 
     /**
+     * Pops all indentation currently pushed.
+     *
+     ***********************************************************************
+     */
+    public void popAll()
+    {
+        mIndent = "";
+    } /* popAll */
+
+    /**
      * Pops the current indentation a given number of levels.
      *
      * @param count Number of levels to "pop".
@@ -126,14 +136,4 @@ public class IndentationMgr
             pop();
         }
     } /* popLevels */
-
-    /**
-     * Pops all intentation currently pushed.
-     *
-     ***********************************************************************
-     */
-    public void clear()
-    {
-        mIndent = "";
-    } /* clear */
 }

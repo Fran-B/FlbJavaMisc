@@ -31,6 +31,12 @@ import java.awt.Dimension;
 /**
  * Globals for use by UI components.
  *
+ * This mostly contains static final data members to help with creating a
+ * consistant look when laying out UI components.
+ *
+ * There is also a static {@link largestDim} method to help with sizing
+ * components.
+ *
  ***************************************************************************
  */
 public interface UiGlobals
@@ -152,46 +158,4 @@ public interface UiGlobals
         }
         return new Dimension(maxW, maxH);
     }
-
-    /**
-     * Creates a Dimension with the larger of the the member values from a
-     * given pair of dimensions.
-     *
-     * The returned dimension will contain the largest width and
-     * largest height of those found in the given dimensions.
-     *
-     * @param dim1 First dimension to check.
-     * @param dim2 Second dimension to check.
-     * @return A new Dimension containing the largest width and height from
-     *      the two provided.
-     *
-     ***********************************************************************
-     * /
-    public static Dimension largestDim(
-        final Dimension dim1, final Dimension dim2)
-    {
-        double maxH = 0.0;
-        double maxW = 0.0;
-
-        if (dim1.getHeight() > dim2.getHeight())
-        {
-            maxH = dim1.getHeight();
-        }
-        else
-        {
-            maxH = dim2.getHeight();
-        }
-        if (dim1.getWidth() > dim2.getWidth())
-        {
-            maxW = dim1.getWidth();
-        }
-        else
-        {
-            maxW = dim2.getWidth();
-        }
-        Dimension result = new Dimension();
-        result.setSize(maxW, maxH);
-        return result;
-
-    } /* largestDim */
 }

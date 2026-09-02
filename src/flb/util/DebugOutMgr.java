@@ -36,7 +36,7 @@ import java.util.Objects;
  *
  * <p>
  *
- * At is most basic level, "debug output" is simply a "print" statement
+ * At its most basic level, "debug output" is simply a "print" statement
  * within a logic sequence being debugged.  Normally debug output is removed
  * once debugging has completed.  However, it can be useful to keep such
  * output in place for future use.  Conditional output is useful for that,
@@ -69,17 +69,18 @@ import java.util.Objects;
  * names.  Every attempt is made to terminate any unterminated line when the
  * intentation level is changed.
  *
- * <br/><b>Note:</b>
- * </p>
+ * <p><b><u>Notes</u>:</b></p>
  * <ul>
  *   <li>
  *     Newlines embedded within strings are not tracked.  Therefore, it is
  *     up to the caller to manage those cases.
  *   </li>
  *   <li>
- *     Every attempt to terminate the current line whenever the indentation
- *     level is modified.  This may cause problems after {@link close} is
- *     called.
+ *     Every attempt is made to terminate the current line whenever the
+ *     indentation level is modified, or output is disabled.  This may cause
+ *     problems after
+ *
+ *     {@link close} is called.
  *   </li>
  *   <li>
  *     Furthermore, the {@link #checkError}, {@link Closeable} and
@@ -90,7 +91,7 @@ import java.util.Objects;
  * </ul>
  * <p>
  *
- * See {@link PrintWriter} the details of equivalent methods for all
+ * See {@link PrintWriter} for the details of equivalent methods for all
  * conditional methods that produce output, such as {@code print()} and
  * {@code println()}, as well as {@link #checkError}, {@link #close} and
  * {@link #flush}.
@@ -322,6 +323,9 @@ public class DebugOutMgr implements Closeable, Flushable
      * This returns the enabled state before the call to simplify state
      * capture and restoration when desred.
      *
+     * <br/><b>Note</b> that when an attempt will automatically be made to
+     * ensure that output is terminated before disabling output.
+     *
      * @param enabled Set true to enable output, false to disable.
      *
      * @return Value of {@link #isEnabled} before the call.
@@ -331,6 +335,7 @@ public class DebugOutMgr implements Closeable, Flushable
     public boolean setEnabled(boolean enabled)
     {
         boolean result = mIsEnabled;
+        ensureLineIsTerminated();
         mIsEnabled = enabled;
         return result;
     } /* setEnabled */
@@ -343,7 +348,7 @@ public class DebugOutMgr implements Closeable, Flushable
     public void clearIndent()
     {
         ensureLineIsTerminated();
-        mIndentMgr.clear();
+        mIndentMgr.popAll();
     } /* clearIndent */
 
     /**
@@ -723,7 +728,7 @@ public class DebugOutMgr implements Closeable, Flushable
     } /* setUnterminated */
 
     /**
-     * Sets the flag indicating that the current line of output is not
+     * Sets the flag indicating that the current line of output is
      * terminated.
      *
      ***********************************************************************
@@ -763,8 +768,7 @@ public class DebugOutMgr implements Closeable, Flushable
     {
         if (!mIsTerminated)
         {
-            mWriter.println();
-            setTerminated();
+            this.println();
         }
     } /* ensureLineIsTerminated */
 }

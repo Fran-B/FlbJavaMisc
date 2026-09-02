@@ -153,16 +153,32 @@ public class DataReviewDialog extends JDialog
      * Sets the current directory for the file-chooser used by the "save"
      * option.
      *
-     * @param dir String containing directory for file chooser.
+     * @param dir {@link File} identifying the directory for file chooser;
+     *      ignores null.
+     *
+     ***********************************************************************
+     */
+    public void setFileChooserDir(File dir)
+    {
+        if (null != dir)
+        {
+            mChooser.setCurrentDirectory(dir);
+        }
+    } /* setFileChooserDir */
+
+    /**
+     * Sets the current directory for the file-chooser used by the "save"
+     * option.
+     *
+     * @param dir String containing directory for file chooser; ignores null.
      *
      ***********************************************************************
      */
     public void setFileChooserDir(String dir)
     {
-        //System.out.println("DRD(" + dir + ")");
         if (null != dir)
         {
-            mChooser.setCurrentDirectory(new File(dir));
+            setFileChooserDir(new File(dir));
         }
     } /* setFileChooserDir */
 
