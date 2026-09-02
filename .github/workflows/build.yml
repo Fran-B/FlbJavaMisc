@@ -26,6 +26,7 @@ on:
 env:
   GEN_CODE_DIR: ./obj
   GEN_DOC_DIR: ./DOX
+  RELEASE_TAG: v${{ inputs.version }}
 
 jobs:
 
@@ -34,7 +35,9 @@ jobs:
 
     steps:
     - name: Check out repository code
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0 # needed to pull all tags
     - id: setup
       uses: ./.github/actions/java_setup_action
 
@@ -51,6 +54,12 @@ jobs:
       run: pwd
     - name: check content
       run: ls -al ../*
+
+    - name: check if tag exists
+      id: check-git-tag
+      run: |
+        echo "Check tag ${{ env.RELEASE_TAG }}"
+        
 
   build:
     runs-on: ubuntu-latest
