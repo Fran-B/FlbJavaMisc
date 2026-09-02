@@ -91,6 +91,7 @@ jobs:
           echo "$VAR_ID=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar" >> $GITHUB_ENV
           echo "$VAR_ID=${{ env.PROJ_NAME }}_${{ env.RELEASE_TAG}}_${{ inputs.build_type }}.jar"
         fi
+        echo "Jar name is '$JAR_NAME'"
 
     - name: Set Doc name
       run: |
@@ -103,6 +104,7 @@ jobs:
           echo "${VAR_ID}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}" >> $GITHUB_ENV
           echo "${VAR_ID}=${VAL_PFX}${{ env.RELEASE_TAG}}_${{ inputs.build_type }}"
         fi
+        echo "Doc name is '$DOC_NAME'"
 
     - name: Cond found
       if: steps.check-git-tag.outputs.exists == 'true'
