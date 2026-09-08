@@ -90,9 +90,9 @@ jobs:
       run: |
         VER_SFX=na
         if ${{ inputs.version == '' }}; then
-          VER_SFX=vTest
+          VER_SFX=Test
         else
-          VER_SFX=${{ env.RELEASE_TAG}}_${{ inputs.build_type }}
+          VER_SFX=${{ inputs.build_type }}_${{ env.RELEASE_TAG}}
         fi
         echo "JAR_NAME=${{ env.PROJ_NAME }}_${VER_SFX}.jar" >> $GITHUB_OUTPUT
         echo "DOC_NAME=${{ env.PROJ_NAME }}_Documentation_${VER_SFX}" >> $GITHUB_OUTPUT
