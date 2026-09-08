@@ -109,6 +109,9 @@ jobs:
     #
 
   build:
+    needs: [env_setup]
+    env:
+      JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository code
@@ -135,7 +138,7 @@ jobs:
     - name: compile
       run: javac -d obj -Xlint:unchecked  -classpath obj  -sourcepath ../shared\;. src/*/*/*.java src/*/*/*/*.java
     - name: make jar
-      run: jar -cfe flbMiscTest.jar flb.tests.TestDialogs -C obj .
+      run: jar -cfe $JAR_NAME flb.tests.TestDialogs -C obj .
 
   doc:
     runs-on: ubuntu-latest
