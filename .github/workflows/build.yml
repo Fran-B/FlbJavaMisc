@@ -98,7 +98,8 @@ jobs:
         if ${{ inputs.version == '' }}; then
           VER_SFX=Test
         else
-          VER_SFX=${{ inputs.build_type }}_${{ env.RELEASE_TAG}}
+          VER_SFX=${{ steps.check-git-tag.outputs.RELEASE_TAG }}
+          #VER_SFX=${{ outputs.RELEASE_TAG }}
         fi
         echo "JAR_NAME=${{ env.PROJ_NAME }}_${VER_SFX}.jar" >> $GITHUB_OUTPUT
         echo "DOC_NAME=${{ env.PROJ_NAME }}_Documentation_${VER_SFX}" >> $GITHUB_OUTPUT
