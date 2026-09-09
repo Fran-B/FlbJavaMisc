@@ -74,7 +74,7 @@ jobs:
           TAG_ID=t${{ inputs.version }}
         fi
         echo "RELEASE_TAG=$TAG_ID" >> $GITHUB_OUTPUT
-        echo "Checking tag ${{ env.RELEASE_TAG }}"
+        echo "Checking tag $TAG_ID"
         echo "     tag id =$TAG_ID"
         if ${{ inputs.version == '' }}; then
           echo "exists=na" >> $GITHUB_OUTPUT
