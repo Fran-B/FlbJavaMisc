@@ -177,6 +177,7 @@ jobs:
     needs: [env_setup]
     env:
       TAG_FOUND: ${{ needs.env_setup.outputs.TAG_FOUND }}
+      RELEASE_TAG: ${{ needs.env_setup.outputs.RELEASE_TAG }}
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
     #if: ${{ inputs.version != '' }}
