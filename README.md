@@ -1,9 +1,10 @@
 # Overview
 
 This is a collection/library of Java classes and such created to support application development.
-It contains everything considered to be generally useful that was created while creating the JED application.
 
-It is planned to be published under an opensource liscence, but that has yet to be established.
+This includes custom encryption tools, a custom LZW compression implementation, additional java.util.function definitions and more.
+
+It is planned to be published under an opensource license, but that has yet to be established.
 
 It will be considered private until that has been accomplished.
 
@@ -24,7 +25,7 @@ It will be considered private until that has been accomplished.
     `jar -cfe flbMiscTest.jar flb.tests.TestDialogs -C obj .`
 
 ## Create JavaDoc documentation:
-    `javadoc -quiet -tag todo -Xmaxwarns 6000 -d 'DOX' -sourcepath './src' -subpackages flb &>jd.log`
+    `javadoc -quiet -tag todo -Xmaxwarns 6000 -d 'DOX' -overview local_tools/overview.html -sourcepath './src' -subpackages flb &>jd.log`
 
    Note that tag "todo" is a custom tag that requires a custom implementation.
    If you have an implementation called say "ToDoTaglet" in a "jdoc.jar" file
