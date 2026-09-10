@@ -117,7 +117,7 @@ jobs:
   build:
     needs: [env_setup]
     outputs:
-      DOC_ARTIFACT: ${{ steps.archive-jar.outputs.artifact-id }}
+      JAR_ARTIFACT: ${{ steps.archive-jar.outputs.artifact-id }}
     env:
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
     runs-on: ubuntu-latest
@@ -161,11 +161,12 @@ jobs:
         archive: false
 
   doc:
-    runs-on: ubuntu-latest
+    needs: [env_setup]
     outputs:
       DOC_ARTIFACT: ${{ steps.archive-doc.outputs.artifact-id }}
     env:
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
+    runs-on: ubuntu-latest
 
     steps:
     - name: Check out repository code
@@ -213,7 +214,6 @@ jobs:
       TAG_FOUND: ${{ needs.env_setup.outputs.TAG_FOUND }}
       RELEASE_TAG: ${{ needs.env_setup.outputs.RELEASE_TAG }}
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
-      JAR_ARTIFACT: ${{ needs.env_setup.outputs.JAR_NAME }}
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
       DOC_ARTIFACT: ${{ needs.doc.outputs.DOC_ARTIFACT }}
       JAR_ARTIFACT: ${{ needs.build.outputs.JAR_ARTIFACT }}
