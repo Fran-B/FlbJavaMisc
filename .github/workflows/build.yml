@@ -153,8 +153,8 @@ jobs:
       # see https://github.com/actions/upload-artifact/tags
       uses: actions/upload-artifact@v7
       with:
-        name: $JAR_NAME
-        path: $JAR_NAME
+        name: ${{ env.JAR_NAME }}
+        path: ${{ env.JAR_NAME }}
         if-no-files-found: error
         compression-level: 0
         overwrite: false
@@ -200,7 +200,7 @@ jobs:
       # see https://github.com/actions/upload-artifact/tags
       uses: actions/upload-artifact@v7
       with:
-        name: $DOC_NAME
+        name: ${{ env.DOC_NAME }}
         path: ${{ env.GEN_DOC_DIR }}
         if-no-files-found: error
         #compression-level: 6-default
