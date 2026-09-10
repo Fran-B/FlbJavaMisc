@@ -116,6 +116,8 @@ jobs:
 
   build:
     needs: [env_setup]
+    outputs:
+      DOC_ARTIFACT: ${{ steps.archive-jar.outputs.artifact-id }}
     env:
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
     runs-on: ubuntu-latest
@@ -123,6 +125,7 @@ jobs:
     - name: Check out repository code
       uses: actions/checkout@v7
     - id: setup
+      # see https://github.com/actions/setup-java/tags
       uses: ./.github/actions/java_setup_action
 
     - run: |
@@ -145,9 +148,24 @@ jobs:
       run: javac -d obj -Xlint:unchecked  -classpath obj  -sourcepath ../shared\;. src/*/*/*.java src/*/*/*/*.java
     - name: make jar
       run: jar -cfe $JAR_NAME flb.tests.TestDialogs -C obj .
+    - name: archive jar
+      id: archive-jar
+      # see https://github.com/actions/upload-artifact/tags
+      uses: actions/upload-artifact@v7
+      with:
+        name: $JAR_NAME
+        path: $JAR_NAME
+        if-no-files-found: error
+        compression-level: 0
+        overwrite: false
+        archive: false
 
   doc:
     runs-on: ubuntu-latest
+    outputs:
+      DOC_ARTIFACT: ${{ steps.archive-doc.outputs.artifact-id }}
+    env:
+      DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
 
     steps:
     - name: Check out repository code
@@ -165,20 +183,40 @@ jobs:
         dir_name: ${{ env.GEN_DOC_DIR }}
     #- name: create DOX
     #  run: mkdir -p ./DOX
-    #- name: clean DOX
-    #  run: rm -rf ./DOX/*
+    - name: gen doc opts
+      run: ./local_tools/setJavadocInfoOptions.sh -a -v -b -hdr -dt -wt "FlbJavaMisc Library">docArgs.txt
     - name: gen doc
-      run: javadoc -quiet -tag todo -Xmaxwarns 200 -d 'DOX' -sourcepath './src' -subpackages flb | cat
-      # piping to cat hides error-code returned by javadoc
+      run: javadoc -quiet -tag todo -Xmaxwarns 200 -d ${{ env.GEN_DOC_DIR }} @docArgs.txt -sourcepath './src' -subpackages flb | cat
+      # piping to cat hides error-code returned by javadoc caused by missing documentation comments
+    - name: Upload pages artifact
+      # see https://github.com/actions/upload-pages-artifact/tags
+      uses: actions/upload-pages-artifact@v5
+      with:
+        # Upload entire directory
+        path: ${{ env.GEN_DOC_DIR }}
+    - name: archive doc
+      id: archive-doc
+      # see https://github.com/actions/upload-artifact/tags
+      uses: actions/upload-artifact@v7
+      with:
+        name: $DOC_NAME
+        path: ${{ env.GEN_DOC_DIR }}
+        if-no-files-found: error
+        #compression-level: 6-default
+        overwrite: false
+        archive: true
 
   deploy_release:
-    #needs: [build, doc, env_setup]
-    needs: [env_setup]
+    needs: [build, doc, env_setup]
+    #needs: [env_setup]
     env:
       TAG_FOUND: ${{ needs.env_setup.outputs.TAG_FOUND }}
       RELEASE_TAG: ${{ needs.env_setup.outputs.RELEASE_TAG }}
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
+      JAR_ARTIFACT: ${{ needs.env_setup.outputs.JAR_NAME }}
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
+      DOC_ARTIFACT: ${{ needs.doc.outputs.DOC_ARTIFACT }}
+      JAR_ARTIFACT: ${{ needs.build.outputs.JAR_ARTIFACT }}
     #if: ${{ inputs.version != '' }}
     runs-on: ubuntu-latest
 
@@ -187,6 +225,8 @@ jobs:
     - run: echo "Jar Name is ${{ env.JAR_NAME }}"
     - run: echo "Doc Name is ${{ env.DOC_NAME }}"
     - run: echo "Tag_Found=${{ env.TAG_FOUND }}"
+    - run: echo "Doc Artifact=${{ env.DOC_ARTIFACT }}"
+    - run: echo "Jar_Artifact=${{ env.JAR_ARTIFACT }}"
 
     - name: Cond found
       #if: setup_tests.steps.check-git-tag.outputs.exists == 'true'
@@ -195,5 +235,40 @@ jobs:
       #if: steps.check-git-tag.outputs.exists != 'true'
       run: echo "Tag was NOT found"
 
-    - run: echo "Deployment steps not yet coded in workflow."
+    - name: Deploy to GitHub Pages
+      id: deploy-pages
+      # see https://github.com/actions/deploy-pages/tags
+      # uses default name from actions/upload-pages-artifact called by doc:
+      uses: actions/deploy-pages@v5
+
+    - name: Get jar
+      # see https://github.com/actions/download-artifact/tags
+      uses: actions/download-artifact@v8
+      with:
+        pattern: ${{ env.JAR_NAME }}
+        path: release-assets
+        merge-multiple: false
+
+    - name: Get doc
+      # see https://github.com/actions/download-artifact/tags
+      uses: actions/download-artifact@v8
+      with:
+        pattern: ${{ env.DOC_NAME }}
+        path: release-assets
+        merge-multiple: false
+        skip-decompress: true
+
+    - name: Create draft prerelease
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        TAG: preview-${{ github.run_number }}
+      run: |
+        gh release create "$TAG" release-assets/* \
+          --target "$GITHUB_SHA" \
+          --title "Preview ${{ github.run_number }}" \
+          --notes "Built by workflow run ${{ github.run_id }}" \
+          --draft \
+          --prerelease
+    - run: echo "Deployment steps incomplete in workflow."
 
