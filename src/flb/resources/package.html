@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-US" class="no-js">
+  <head>
+    <title>flb.resources package</title>
+    <meta name="Title" content="flb.resources package">
+    <meta name="Description" content="flb.resources package">
+    <meta name="Keywords" content="flb.resources package">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="siteid" content="us">
+    <meta name="countryid" content="US">
+    <meta name="robots" content="index, follow">
+    <meta name="country" content="United States">
+    <meta name="Language" content="en">
+    <meta name="Updated Date" content="2026-05-28">
+  </head>
+  <body>
+    <p>
+      Classes to support locating a jar file and accessing resources within 
+      a jar file.
+    </p>
+    <p>
+      Libraries often contain resources such as icon images for buttons and
+      applications need to access usage and help information stored in text
+      and/or html files.  Such files are best stored in the jar file that
+      contains the library and/or application.  This package contains classes
+      to help access such files.
+    </p>
+
+    <h2><a id="Usage">Basic Usage</a></h2>
+    <div style="margin-left: +2em;">
+      <p>
+        Usage of this class involves a multi-step process as follows:
+      </p>
+      <ul>
+        <li>
+          Instantiate a {@link ResourceLocator} by providing a top-level
+          class known to be stored in the same jar file as the file(s)
+          you want to access.
+        </li>
+        <li>
+          Call the {@link ResourceLocator#getUrl} method of the correct
+          {@link ResourceLocator} instance providing it with the file path,
+          within the jar, for the file you want to access.
+        </li>
+        <li>
+          Use the returned {@link java.net.URL} to access the file.
+        </li>
+      </ul>
+    </div>
+  </body>
+</html>
