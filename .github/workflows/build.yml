@@ -173,7 +173,7 @@ jobs:
     needs: [env_setup]
     outputs:
       DOC_ARTIFACT: ${{ steps.archive-doc.outputs.artifact-id }}
-      PAGES_ARTIFACT: ${{ steps.archive-pages.outputs.artifact-id }}
+      #PAGES_ARTIFACT: ${{ steps.archive-pages.outputs.artifact-id }}
     env:
       name: github-pages
       #url: ${{ steps.deploy-pages.outputs.page_url }}
@@ -193,8 +193,6 @@ jobs:
       uses: ./.github/actions/make_clean_dir_action
       with:
         dir_name: ${{ env.GEN_DOC_DIR }}
-    #- name: create DOX
-    #  run: mkdir -p ./DOX
     - name: gen doc opts
       run: ./local_tools/setJavadocInfoOptions.sh -a -v -b -hdr -dt -wt "FlbJavaMisc Library">docArgs.txt
     - name: gen doc
@@ -211,9 +209,7 @@ jobs:
         #compression-level: 6-default
         overwrite: false
         archive: true
-    #
     # Deploy updated set of documentation pages
-    #
     - name: Setup Pages
       # see https://github.com/actions/configure-pages/tags
       uses: actions/configure-pages@v6
