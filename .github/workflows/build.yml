@@ -177,9 +177,8 @@ jobs:
     env:
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
       name: github-pages
-      url: ${{ steps.deploy-pages.outputs.page_url }}
+      #url: ${{ steps.deploy-pages.outputs.page_url }}
     runs-on: ubuntu-latest
-
     steps:
     - name: Check out repository code
       uses: actions/checkout@v7
