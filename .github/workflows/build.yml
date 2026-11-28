@@ -173,6 +173,7 @@ jobs:
     needs: [env_setup]
     outputs:
       DOC_ARTIFACT: ${{ steps.archive-doc.outputs.artifact-id }}
+      PAGES_ARTIFACT: ${{ steps.archive-pages.outputs.artifact-id }}
     env:
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
     runs-on: ubuntu-latest
@@ -199,6 +200,7 @@ jobs:
       run: javadoc -quiet -tag todo -Xmaxwarns 200 -d ${{ env.GEN_DOC_DIR }} @docArgs.txt -sourcepath './src' -subpackages flb | cat
       # piping to cat hides error-code returned by javadoc caused by missing documentation comments
     - name: Upload pages artifact
+      id: archive-pages
       # see https://github.com/actions/upload-pages-artifact/tags
       uses: actions/upload-pages-artifact@v5
       with:
@@ -226,6 +228,9 @@ jobs:
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
       DOC_ARTIFACT: ${{ needs.doc.outputs.DOC_ARTIFACT }}
       JAR_ARTIFACT: ${{ needs.build.outputs.JAR_ARTIFACT }}
+      #name: github-pages
+      github-pages: ${{ needs.doc.outputs.PAGES_ARTIFACT }}
+      #url: ${{ steps.deploy-pages.outputs.page_url }}
     #if: ${{ inputs.version != '' }}
     runs-on: ubuntu-latest
 
