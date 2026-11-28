@@ -29,23 +29,29 @@ package flb.util;
 /**
  * Interface of Duration conversion constants.
  *
- * This is simply a list of public constants.  An int is used for all
- * but smal values, less than 100.
+ * This is simply a list of public constants.  An int is used for all but
+ * small values, less than 100.
  *
- * Working in milli-seconds, a positive integer value (31 bits) can
- * contain a bit more than 596 hours, or 24 days.
+ * Working in milli-seconds, a positive integer value (31 bits) can contain
+ * a slightly more than 596 hours, or 24 days.
  *
- * Working in micro-seconds, a positive integer value cannot hold much
- * more than 35 minutes.
+ * Working in micro-seconds, a positive integer value cannot hold much more
+ * than 35 minutes.
  *
- * Therefore, integers are not used to hold more than "milli-seconds
- * per week" or "micro-seconds per minute".
+ * Therefore, integers are not used to hold more than "milli-seconds per
+ * week" or "micro-seconds per minute".
  *
- * Working in nano-seconds a "long integer" can hold more than a years
- * worth.  Therefore, a long is used for MICRO_SECONDS_PER_HOUR and
- * greater, as well as NANO_SECONDS_PER_MILLI_SECOND and greater.
+ * Working in nano-seconds a "long integer" can contain more than a year.
+ * Therefore, a long is used for MICRO_SECONDS_PER_HOUR and greater, as
+ * well as NANO_SECONDS_PER_MILLI_SECOND and greater.
  *
- ***************************************************************************
+ * <p>
+ *
+ * <b>Note</b> that when is comes to representing a year, a double is used
+ * since the average year contains 365.25 days.
+ *
+ * </p>
+ **************************************************************************
  */
 public interface DurationConstants
 {
@@ -172,4 +178,35 @@ public interface DurationConstants
      ***********************************************************************
      */ ///@}
 
+    /* *
+     * @name Double_Constants
+     *
+     * Working in years requires the concept of an "average year" in order
+     * to cleanly account for leap-years.  Therefore, double values are
+     * used.
+     *
+     * <p>
+     *
+     * <b><u>Note</u>:</b> These constants should not be used for
+     * manipulating dates. They are intended to be used only when
+     * approximating a duration in terms of a number of weeks or years.
+     *
+     * </p>
+     ***********************************************************************
+     *@{
+     */
+    /** Average number of days in a year */
+    public static double DAYS_PER_AVERAGE_YEAR = 365.25;
+
+    /** Average number of weeks in a year */
+    public static double WEEKS_PER_AVERAGE_YEAR =
+        DAYS_PER_AVERAGE_YEAR / DAYS_PER_WEEK;
+
+    /** Average number seconds in a year */
+    public static double SECONDS_PER_AVERAGE_YEAR  =
+        SECONDS_PER_DAY * DAYS_PER_AVERAGE_YEAR;
+
+    /*
+     ***********************************************************************
+     */ ///@}
 }

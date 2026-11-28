@@ -481,11 +481,15 @@ public class SimplePlainTextDocFormatter
      * be considered to be a paragraph that is potentially a member of a list
      * with the appropriate "first prefix" already in place.
      *
+     * <p><b>Note</b> that adding empty content adds an empty line.</p>
+     *
      * @param content String to use as content to add to the current page.
+     *
+     * @throws NullPointerException When {@code content} is null.
      *
      ***********************************************************************
      */
-    public void addContent(String content)
+    public void addContent(String content) throws NullPointerException
     {
         /*
         System.out.println("SPTDF.addContent('" + content + "')...");

@@ -28,6 +28,7 @@ DOX/
 obj/
 obsolete/
 temp/
+later/
 
 #emacs backup files
 *~

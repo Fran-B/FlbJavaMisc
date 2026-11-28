@@ -34,7 +34,8 @@ package flb.seq;
  *
  * This implementation for SequenceBoundable uses the implementation
  * from the LinearCongruentialGen and therefore will iterate over the
- * Super-Range number of values.
+ * Super-Range number of values, not the sub-range. This means that
+ * sub-ranged values will repeat before the bounded-range completes.
  *
  * </p><p>
  *
@@ -192,7 +193,7 @@ public class LinCongGenSubRanged implements SequenceBoundable<Integer>
     } /* LinCongGenSubRanged */
 
     /**
-     * Paraeterized constructor for class LinCongGenSubRanged without offset.
+     * Parameterized constructor for class LinCongGenSubRanged without offset.
      *
      * @param p1 First LCG equation parameter.
      * @param p2 Second LCG equation parameter.
@@ -219,7 +220,9 @@ public class LinCongGenSubRanged implements SequenceBoundable<Integer>
      * @param x0 Initial LCG value to use for X in the equation.
      * @param subRange Subrange to apply to each LCG result when nextVal()
      *      is called.
-     * @param offset Offset for {@link #next} to add to sub-ranged value.
+     * @param offset Value added to the LCG sub-ranged result by the
+     *      {@link next} method.
+     *      This is the only parameter that is allowed to be negative.
      *
      ***********************************************************************
      */
@@ -231,27 +234,21 @@ public class LinCongGenSubRanged implements SequenceBoundable<Integer>
     } /* LinCongGenSubRanged */
 
     /**
-     * Gets the next value in the sequence.
-     *
-     * @return Next integer value in the sub-range sequence.
-     *
+     * {@inheritDoc}
      ***********************************************************************
      */
+    @Override
     public Integer next()
     {
         return (mLCG.next() % mSubRange) + mOffset;
 
-    } /* nextVal */
+    } /* next */
 
     /**
-     * Determines if iteration has completed.
-     *
-     * Interface method required by Iterator
-     *
-     * @return True if iteration has not yet reached the set boundary.
-     *
+     * {@inheritDoc}
      ***********************************************************************
      */
+    @Override
     public boolean hasNext()
     {
         return mLCG.hasNext();
@@ -259,14 +256,10 @@ public class LinCongGenSubRanged implements SequenceBoundable<Integer>
     } /* hasNext */
 
     /**
-     * Sets the end-point for iteration.
-     *
-     * Interface method required by SequenceBoundable
-     *
-     * Sets the iteration end-point to last returned base value.
-     *
+     * {@inheritDoc}
      ***********************************************************************
      */
+    @Override
     public void setBoundary()
     {
         mLCG.setBoundary();
@@ -274,21 +267,39 @@ public class LinCongGenSubRanged implements SequenceBoundable<Integer>
     } /* setBoundary */
 
     /**
-     * Gets the major range in use.
+     * Gets the "offset" currently being applied.
+     *
+     * @return The "offset" currently being applied.
      *
      ***********************************************************************
      */
-    int getSuperRange()
+    public int getSubOffset()
+    {
+        return mOffset;
+    }
+
+    /**
+     * Gets the range in use by the parent "generator" before the sub-range
+     * is applied.
+     *
+     * @return The range in use by the parent "generator" before the sub-range
+     *      is applied.
+     *
+     ***********************************************************************
+     */
+    public int getSuperRange()
     {
         return mLCG.getRange();
     } /* getSuperRange */
 
     /**
-     * Gets the sub-range in use.
+     * Gets the range in use by this generator.
+     *
+     * @return The range in use by this generator.
      *
      ***********************************************************************
      */
-    int getSubRange()
+    public int getSubRange()
     {
         return mSubRange;
     } /* getSubRange */

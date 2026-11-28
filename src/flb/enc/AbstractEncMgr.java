@@ -41,9 +41,10 @@ import flb.progressBars.ProgressListenerForProgressMonitor;
 import flb.progressBars.ProgressIncrementer;
 import flb.progressBars.ProgressPropertyNames;
 import flb.progressBars.ProgressStringGenerator;
+import flb.progressBars.ProgressStringGenConcat;
+import flb.progressBars.ProgressStringGenAveTimeRem;
 import flb.progressBars.ProgressWorker;
 import flb.util.Reporter;
-
 
 /**
  * Object to manage the encoding and decoding encrypted file content.
@@ -170,11 +171,11 @@ import flb.util.Reporter;
  *
  * <br/><b>Note</b> that in order for setting the "note" property to
  * function, the {@link ProgressMonitor} must be instantiated with a
- * non-null "note" value; and empty string is suggested.
+ * non-null "note" value; an empty string is suggested.
  *
  *   </p><p>
  *
- * Here is must be acknowledge that the encryption process might also need
+ * Here it must be acknowledged that the encryption process might also need
  * to alter the UI after completion.  The mechanism for that to be safely
  * accomplished is:
  *
@@ -203,6 +204,30 @@ import flb.util.Reporter;
  *
  *     </p>
  *   </div>
+ *
+ * <h3>Progress Display Control</h3>
+ * <div style="margin-left: +2em;">
+ *   <p>
+ *
+ * A pair of property values are provided to control progress information
+ * displayed during background processing. The implementation of this
+ * abstraction is given full control over how these are used. It is entirely
+ * possible to use different settings for encryption versus decryption.
+ * However, it is more likely a "preference" that would be set only once;
+ * likely during construction or shortly thereafter. These are:
+ *
+ *   </p>
+ *   <ul>
+ *     <li>
+ *       {@link mPercentDoneDisplay} controls if/how a "percent-done" is
+ *       presented to the user,
+ *     </li>
+ *     <li>
+ *       {@link mNoteTimeRem} controls if a "time remaining" value is shown
+ *       to the user.
+ *     </li>
+ *   </ul>
+ * </div>
  * </div>
  ***************************************************************************
  */
@@ -218,9 +243,15 @@ public abstract class AbstractEncMgr
     protected int mFileImplementationID;
     /**
      * Provides ability to set the Percent-Done as a note. Value must be
-     * 0..2 representing the number of decimal places to display.
+     * 0..2 representing the number of decimal places to display.  Default
+     * is -1 to not include Percent-Done in the note.
      */
     protected int mPercentDoneDisplay = -1;
+    /**
+     * Provides ability to set the Time-Remaining as a note. This will be
+     * included after Percent-Done when both are enabled.
+     */
+    protected boolean mNoteTimeRem = false;
 
     /**
      * Constructor for class AbstractEncMgr
@@ -458,19 +489,35 @@ public abstract class AbstractEncMgr
 
     } /* encryptInBackground */
 
-    private void setNoteStringGen(
+    /**
+     * Sets the {@link ProgressStringGenerator} that the given "progress
+     * listener" should use for generating the "note" string.
+     * 
+     * This is done based on the value of the {@link mPercentDoneDisplay}
+     * and {@link mNoteTimeRem} member properties.
+     *
+     * @param progListen {@link ProgressListenerForProgressMonitor} whose
+     *      "note string generator" should be set.
+     *
+     ***********************************************************************
+     */
+    protected void setNoteStringGen(
         ProgressListenerForProgressMonitor progListen)
     {
+        int genCnt = 2;
+        ProgressStringGenerator[] generators =
+            new ProgressStringGenerator[genCnt];
+
         switch (mPercentDoneDisplay)
         {
         case 0:
-            progListen.setNoteStrGen(ProgressStringGenerator.PercentInt);
+            generators[0] = ProgressStringGenerator.PercentInt;
             break;
         case 1:
-            progListen.setNoteStrGen(ProgressStringGenerator.Percent1);
+            generators[0] = ProgressStringGenerator.Percent1;
             break;
         case 2:
-            progListen.setNoteStrGen(ProgressStringGenerator.Percent2);
+            generators[0] = ProgressStringGenerator.Percent2;
             break;
         /*
         case 99: // special test
@@ -480,6 +527,23 @@ public abstract class AbstractEncMgr
             System.out.println("Warning: unsafe note generator in use.");
             break;
         //*/
+        default:
+            generators[0] = null;
+            --genCnt;
+            break;
+        }
+        if (mNoteTimeRem)
+        {
+            generators[1] = new ProgressStringGenAveTimeRem();
+        }
+        else
+        {
+            generators[1] = null;
+            --genCnt;
+        }
+        if (0 < genCnt)
+        {
+            progListen.setNoteStrGen(new ProgressStringGenConcat(generators));
         }
     }
 

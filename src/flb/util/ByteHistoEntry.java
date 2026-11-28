@@ -42,7 +42,7 @@ public class ByteHistoEntry
     private int mCount = 0;
 
     /**
-     * Default constructor for class ByteHistoEntry
+     * Constructor for class ByteHistoEntry
      *
      * Initializes the entry with the associated byte and an initial
      * count of zero.

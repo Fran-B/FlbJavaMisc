@@ -262,7 +262,7 @@ public class LzwBytesTestCase extends TestCase
      ***********************************************************************
      */
     @Override
-    public boolean runTests()
+    public boolean runTests() throws Exception
     {
         /*
         System.out.println(
@@ -557,39 +557,47 @@ public class LzwBytesTestCase extends TestCase
     public void setupExceptByteSizeTests()
     {
         addTestCase(
-            0, 12, "Invalid input bit count (0)");
+            0, 12,
+            "java.lang.IllegalArgumentException: Invalid input bit count (0)"
+            );
         addTestCase(
             9, 18,
-            "Illegal input bit count of 9"
+            "java.lang.IllegalArgumentException: Illegal input bit count of 9"
             + " exceeds the allowed maximum of 8");
         addTestCase(
             9, 31,
-            "Illegal input bit count of 9"
+            "java.lang.IllegalArgumentException: Illegal input bit count of 9"
             + " exceeds the allowed maximum of 8");
         addTestCase(
             4, 32,
-            "Illegal maximum code bit count of 32"
+            "java.lang.IllegalArgumentException: "
+            + "Illegal maximum code bit count of 32"
             + " exceeds the allowed maximum of 31");
         addTestCase(
             8,  8,
-            "Illegal setup: the input bit count of 8"
+            "java.lang.IllegalArgumentException: "
+            + "Illegal setup: the input bit count of 8"
             + " must be less than the maximum code bit count of 8");
         addTestCase(
             6,  4,
-            "Illegal setup: the input bit count of 6"
+            "java.lang.IllegalArgumentException: "
+            + "Illegal setup: the input bit count of 6"
             + " must be less than the maximum code bit count of 4");
         addTestCase(
             7, 6,
-            "Illegal setup: the input bit count of 7"
+            "java.lang.IllegalArgumentException: "
+            + "Illegal setup: the input bit count of 7"
             + " must be less than the maximum code bit count of 6");
         addTestCase(
             8, 12,
-            "Illegal minimum code bit count of 7"
+            "java.lang.IllegalArgumentException: "
+            + "Illegal minimum code bit count of 7"
             + " must not be less than the input bit count of 8",
             7);
         addTestCase(
             4, 12,
-            "Illegal minimum code bit count of 3"
+            "java.lang.IllegalArgumentException: "
+            + "Illegal minimum code bit count of 3"
             + " must not be less than the input bit count of 4",
             3);
     }
@@ -660,7 +668,7 @@ public class LzwBytesTestCase extends TestCase
         return buff.toString();
     }
 
-    protected boolean runMainTestCases()
+    protected boolean runMainTestCases() throws Exception
     {
         boolean success = true;
 
@@ -677,7 +685,7 @@ public class LzwBytesTestCase extends TestCase
         return success;
     } /* runMainTestCases */
 
-    protected boolean runSpecialCases()
+    protected boolean runSpecialCases() throws Exception
     {
         boolean success = true;
 
@@ -693,7 +701,7 @@ public class LzwBytesTestCase extends TestCase
         return success;
     } /* runSpecialTestCases */
 
-    protected boolean runExceptCases()
+    protected boolean runExceptCases() throws Exception
     {
         boolean success = true;
 
@@ -709,7 +717,7 @@ public class LzwBytesTestCase extends TestCase
         return success;
     } /* runExceptTestCases */
 
-    protected boolean runImpTests(String inputStr)
+    protected boolean runImpTests(String inputStr) throws Exception
     {
         boolean success = true;
         String namePfx = getNamePfx("=Imp");
@@ -724,8 +732,8 @@ public class LzwBytesTestCase extends TestCase
         return success;
     } /* runImpTests */
 
-    protected boolean runImpTests(
-        String name, List<Byte> bytesIn)
+    protected boolean runImpTests(String name, List<Byte> bytesIn)
+        throws Exception
     {
         String tcName = getNamePfx("-Imp-" + name);
         return runImpTestCases(tcName, bytesIn);
@@ -734,6 +742,7 @@ public class LzwBytesTestCase extends TestCase
 
     protected boolean runImpTestCases(
         String namePfx, List<Byte> bytesIn)
+        throws Exception
     {
         boolean success = true;
         boolean isAsciiList = isAsciiCompatibleList(bytesIn);
@@ -758,6 +767,7 @@ public class LzwBytesTestCase extends TestCase
     protected boolean checkImpTestCase(
         String namePfx, List<Byte> bytesIn, LzwImpTestConfig cfg,
         Set<Integer> nibbleMaxCodesTested)
+        throws Exception
     {
         boolean success = true;
         String tcName = namePfx + cfg.getLzwIdStr();
@@ -777,6 +787,7 @@ public class LzwBytesTestCase extends TestCase
     protected boolean checkImpTestCaseComp(
         String tcName, List<Byte> bytesIn, LzwImpTestConfig cfg,
          boolean doNibbles)
+        throws Exception
     {
         boolean success = true;
         startTest(tcName + "-" + (doNibbles ? "nibbles" : "bytes"));

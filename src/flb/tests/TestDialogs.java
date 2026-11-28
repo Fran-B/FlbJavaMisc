@@ -58,6 +58,7 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 import javax.swing.WindowConstants;
 
 import javax.swing.event.MenuEvent;
@@ -67,17 +68,22 @@ import flb.ascii.AsciiMethods;
 import flb.ascii.CompactAscii;
 import flb.doc.text.PlainTextPageDimsReportDoc;
 import flb.doc.text.PlainTextPageDimsTestDoc;
+import flb.function.BooleanConsumer;
 import flb.gui.DataReviewDialog;
 import flb.gui.LabeledInputField;
 import flb.print.PrinterDialog;
 import flb.gui.PwdPromptDialog;
 import flb.gui.UiGlobals;
+import flb.progressBars.ProgressListenerForProgressBar;
+import flb.progressBars.ProgressWorker;
+import flb.seq.LinearCongruentialGen;
 
 import flb.test.TestCase;
 import flb.tests.lzw.LzwStatsCollector;
+
 import flb.util.Bytes;
-//import flb.util.LzwBytesImplementation;
-//import flb.util.LzwString;
+import flb.util.Formatting;
+import flb.util.Reporter;
 import flb.util.SmallIntBitPacking;
 import flb.util.TimePoint;
 
@@ -123,6 +129,10 @@ public class TestDialogs extends JFrame
         CheckIntLen                 (TestCat.other, false),
         CheckFormatPara             (TestCat.doc,   true),
         GenPrimes                   (TestCat.enc,   false),
+        CheckLcg                    (TestCat.seq, false),
+        CheckLcgMinDist             (TestCat.seq, false),
+        CheckLcgSubRanged           (TestCat.seq, false),
+        TimeRemProgStrTest          (TestCat.prog,  false),
         TableCellRendWordWrapTest   (TestCat.gui,   true),
         TestCharMap                 (TestCat.enc,   true),
         TestCompactAscii            (TestCat.ascii, true),
@@ -203,6 +213,7 @@ public class TestDialogs extends JFrame
     private final JCheckBox mIsVerbose = new JCheckBox("Be Verbose", false);
 
     private final JButton mGoBtn = new JButton("Go");
+    private final JProgressBar mProgBar = new JProgressBar();
 
     private final PlainTextPageDimsTestDoc mPageDimsTestDoc =
         new PlainTextPageDimsTestDoc();
@@ -244,6 +255,13 @@ public class TestDialogs extends JFrame
 
         this.setLayout(new BorderLayout());
         this.add(createControlPanel(), BorderLayout.CENTER);
+
+        /*
+        Box thisBox = Box.createVerticalBox();
+        thisBox.add(mProgBar);
+        thisBox.add(mGoBtn);
+        this.add(thisBox, BorderLayout.SOUTH);
+        */
         this.add(mGoBtn, BorderLayout.SOUTH);
 
         mGoBtn.addActionListener(
@@ -277,6 +295,8 @@ public class TestDialogs extends JFrame
         mainBox.add(mUseFile);
         mainBox.add(mForceBinFile);
         mainBox.add(mIsVerbose);
+
+        mainBox.add(mProgBar);
 
         result.add(mainBox);
         return result;
@@ -405,15 +425,21 @@ public class TestDialogs extends JFrame
 
     protected void testSelectedDialog()
     {
-        StringWriter writer = new StringWriter(); // normally expected
+        StringWriter writer = new StringWriter();
+        mProgBar.setValue(0);
+        runTest((DialogSelectEnum)mActionCombo.getSelectedItem(), writer);
+    } /* testSelectedDialog */
 
-        switch(mActionCombo.getSelectedItem())
+    protected boolean runTest(DialogSelectEnum testId, StringWriter writer)
+    {
+        boolean result = false;
+        switch(testId)
         {
         case DialogSelectEnum.AsciiContentTest:
-            doAsciiContentTest(writer);
+            result = doAsciiContentTest(writer);
             break;
         case DialogSelectEnum.SimplePlainTextDocFormatterTest:
-            execStdTestCase(
+            result = execStdTestCase(
                 new SimplePlainTextDocFormatterTest(writer), writer);
             break;
         case DialogSelectEnum.PlainTextPageDimsReport:
@@ -424,76 +450,91 @@ public class TestDialogs extends JFrame
             mPrintDialog.promptPrint(mPageDimsTestDoc, "PrintPageTest");
             break;
         case DialogSelectEnum.BinarySearchMinTest:
-            execStdTestCase(new BinarySearchMinimumTest(writer), writer);
+            result = execStdTestCase(new BinarySearchMinimumTest(writer), writer);
             break;
         case DialogSelectEnum.BitFlagGroupsTest:
-            execStdTestCase(new BitFlagGroupMgrTest(writer), writer);
+            result = execStdTestCase(new BitFlagGroupMgrTest(writer), writer);
             break;
         case DialogSelectEnum.SmallIntBitPackingTest:
-            execStdTestCase(
+            result = execStdTestCase(
                 new TestSmallIntBitPacking(writer), writer);
             break;
         case DialogSelectEnum.TableCellRendWordWrapTest:
-            doTableCellWWTest(writer);
+            result = doTableCellWWTest(writer);
             break;
         case DialogSelectEnum.TestCrc:
-            execStdTestCase(new TestCrc(writer), writer);
+            result = execStdTestCase(new TestCrc(writer), writer);
             break;
         case DialogSelectEnum.TestCharHisto:
-            execStdTestCase(new TestCharHisto(writer), writer);
+            result = execStdTestCase(new TestCharHisto(writer), writer);
             break;
         case DialogSelectEnum.PasswordDialog:
-            doPwdPrompt();
+            result = doPwdPrompt();
             break;
         case DialogSelectEnum.CheckIntLen:
-            doIntLenCheck();
+            result = doIntLenCheck();
             break;
         case DialogSelectEnum.CheckFormatPara:
-            execStdTestCase(new CheckFormatParagraph(writer), writer);
+            result = execStdTestCase(new CheckFormatParagraph(writer), writer);
             break;
         case DialogSelectEnum.GenPrimes:
-            doGenPrimes();
+            result = doGenPrimes(writer);
+            break;
+        case DialogSelectEnum.CheckLcg:
+            result = doLcgCheck(LcgTypeEnum.Normal, writer);
+            break;
+        case DialogSelectEnum.CheckLcgMinDist:
+            result = doLcgCheck(LcgTypeEnum.MinDist, writer);
+            break;
+        case DialogSelectEnum.CheckLcgSubRanged:
+            result = doLcgCheck(LcgTypeEnum.SubRanged, writer);
+            break;
+        case DialogSelectEnum.TimeRemProgStrTest:
+            result = doTimeRemProgStrTest(writer);
             break;
         case DialogSelectEnum.TestDocEnc:
-            doDocEncTest();
+            result = doDocEncTest(writer);
             break;
         case DialogSelectEnum.TestLongShift:
-            doLongShiftCheck();
+            result = doLongShiftCheck(writer);
             break;
         case DialogSelectEnum.TestFormatting:
-            execStdTestCase(new UtilFormattingTests(writer), writer);
+            result = execStdTestCase(new UtilFormattingTests(writer), writer);
             break;
         case DialogSelectEnum.TestLzwBytes:
-            doTestLzwBytes(writer);
+            result = doTestLzwBytes(writer);
             break;
         case DialogSelectEnum.TestOldLzwBytes:
-            doTestOldLzwBytes(writer);
+            result = doTestOldLzwBytes(writer);
             break;
         /*
         case DialogSelectEnum.TestLzwString:
-            doTestLzwString();
+            result = doTestLzwString(writer);
             break;
         */
         case DialogSelectEnum.TestCharMap:
-            execStdTestCase(new CharMapTest(writer), writer);
+            result = execStdTestCase(new CharMapTest(writer), writer);
             break;
         case DialogSelectEnum.TestCompactAscii:
-            execStdTestCase(new TestCompactAscii(writer), writer);
+            result = execStdTestCase(new TestCompactAscii(writer), writer);
             break;
         case DialogSelectEnum.TestDeltaNanoSecs:
-            execStdTestCase(new TestDeltaNanoSecs(writer), writer);
+            result = execStdTestCase(new TestDeltaNanoSecs(writer), writer);
             break;
         case DialogSelectEnum.TestReorder:
-            execStdTestCase(new TestReorder(writer), writer);
+            result = execStdTestCase(new TestReorder(writer), writer);
             break;
         case DialogSelectEnum.TestRotations:
-            execStdTestCase(new RotTest(writer), writer);
+            result = execStdTestCase(new RotTest(writer), writer);
             break;
         case DialogSelectEnum.CollectLzwStats:
-            doLzwStats(writer);
+            result = doLzwStats(writer);
+            break;
+        case DialogSelectEnum.AllPassFail:
+            result = doAllPassFail(writer);
             break;
         case DialogSelectEnum.Temp:
-            doTempCheck(writer);
+            result = doTempCheck(writer);
             break;
         default:
             informUser(
@@ -502,18 +543,130 @@ public class TestDialogs extends JFrame
                 "Result");
             break;
         }
-    } /* testSelectedDialog */
+        return result;
+    } /* runTest */
 
     protected void informUser(String msg)
     {
         informUser(msg, null);
-    } /* testSelectedDialog */
+    } /* informUser */
 
     protected void informUser(String msg, String title)
     {
         JOptionPane.showMessageDialog(
             this, msg, title, JOptionPane.INFORMATION_MESSAGE);
     }
+
+    /** Flag used to aggregate output from multiple tests */
+    private boolean mPostponeDataReview = false;
+
+    private void addMultiPassFail(StringWriter writer, boolean isPass)
+    {
+        if (isPass)
+        {
+            writer.write("======== Pass ========\n\n");
+        }
+        else
+        {
+            writer.write("******** FAIL ********\n\n");
+        }
+    }
+
+    /**
+     * Test method to perform all "standard tests".
+     *
+     * @param writer Writer to use for user feedback.
+     */
+    protected boolean doAllPassFail(StringWriter writer)
+    {
+        mGoBtn.enable(false);
+        ProgressWorker<Boolean,Boolean> task =
+            new ProgressWorker<>()
+            {
+                @Override
+                protected Boolean doInBackground()
+                {
+                    return execAllPassFail(writer);
+                }
+            };
+        Reporter reporter =
+            new Reporter()
+            {
+                @Override
+                protected void record(Reporter.Level lvl, String msg)
+                {
+                    writer.write("All Pass/Fail Prog Listener " + msg + "\n");
+                }
+            };
+        ProgressListenerForProgressBar progListener =
+            new ProgressListenerForProgressBar(mProgBar, reporter);
+        progListener.setEnabler(mBackgroundEnableFunction);
+        task.addPropertyChangeListener(progListener);
+        task.execute();
+        return true;
+    } /* doAllPassFail */
+
+    /**
+     * Test method to execute all "standard tests".
+     *
+     * @param writer Writer to use for user feedback.
+     */
+    protected boolean execAllPassFail(StringWriter writer)
+    {
+        boolean isFirst = true;
+        boolean prevPass = false;
+        int passCnt = 0;
+        int failCnt = 0;
+
+        mPostponeDataReview = true;
+        mProgBar.setMaximum(DialogSelectEnum.values().length);
+
+        for (DialogSelectEnum thisTest : DialogSelectEnum.values())
+        {
+            try
+            {
+                if (thisTest.isPassFail()
+                    && (DialogSelectEnum.AllPassFail != thisTest))
+                {
+                    if (isFirst)
+                    {
+                        isFirst = false;
+                    }
+                    else
+                    {
+                        addMultiPassFail(writer, prevPass);
+                    }
+                    prevPass = runTest(thisTest, writer);
+                    if (prevPass)
+                    {
+                        ++passCnt;
+                    }
+                    else
+                    {
+                        ++failCnt;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                writer.write("Exception occurred: " + ex.toString() + "\n");
+                ++failCnt;
+            }
+            mProgBar.setValue(thisTest.ordinal() + 1);
+        }
+        mPostponeDataReview = false;
+        //mGoBtn.enable(true);
+
+        addMultiPassFail(writer, prevPass);
+        writer.write(
+            "  "
+            + Integer.toString(passCnt) + " test(s) passed, "
+            + Integer.toString(failCnt) + " test(s) failed.\n");
+        //mDataReviewDialog.show(writer.toString());
+        mBkgWriter = writer;
+
+        return ((0 == failCnt) && (0 < passCnt));
+    } /* execAllPassFail */
 
     /**
      * Test method for "temporary" tests that exist to help understand
@@ -524,7 +677,7 @@ public class TestDialogs extends JFrame
      * Bad integer exception is ignored causing a "default" test to run.
      * The "default" is usually the most recently added test.
      */
-    protected void doTempCheck(StringWriter writer)
+    protected boolean doTempCheck(StringWriter writer)
     {
         int selection = 0;
         try
@@ -546,7 +699,11 @@ public class TestDialogs extends JFrame
             execTempCheckBitGroupSupply(writer);
             break;
         }
-        mDataReviewDialog.show(writer.toString());
+        if (!mPostponeDataReview)
+        {
+            mDataReviewDialog.show(writer.toString());
+        }
+        return false;
     }
 
     /**
@@ -576,8 +733,9 @@ public class TestDialogs extends JFrame
      *
      * This populates the given writer, but does not display it.
      */
-    protected void execTempCheckBitGroupSupply(StringWriter writer)
+    protected boolean execTempCheckBitGroupSupply(StringWriter writer)
     {
+        boolean pass = false;
         List<Integer> srcList = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9);
         byte srcBitCnt = 4;
         byte initGrpSize = 5;
@@ -633,7 +791,7 @@ public class TestDialogs extends JFrame
                 }
                 ++i;
             }
-            boolean pass = false;
+
             if (expList.size() == i)
             {
                 if (bitSupply.isEmpty())
@@ -754,9 +912,10 @@ public class TestDialogs extends JFrame
             id = "Unlimited";
             isShort = false;
         } // end for j
-    }
+        return pass;
+    } /* execTempCheckBitGroupSupply */
 
-    protected void doPwdPrompt()
+    protected boolean doPwdPrompt()
     {
         if (mUseInput.isSelected())
         {
@@ -771,6 +930,7 @@ public class TestDialogs extends JFrame
         buff.append("'");
         JOptionPane.showMessageDialog(
             this, buff.toString(), "Result", JOptionPane.INFORMATION_MESSAGE);
+        return true;
 
     } /* doPwdPrompt */
 
@@ -788,16 +948,17 @@ public class TestDialogs extends JFrame
 
     } /* setIntLen */
 
-    protected void doIntLenCheck()
+    protected boolean doIntLenCheck()
     {
         setIntLen();
 
         JOptionPane.showMessageDialog(
             this, Integer.toString(mIntLen), "Result", JOptionPane.INFORMATION_MESSAGE);
+        return true;
     } /* doIntLenCheck */
 
     /*
-    protected void doTestLzwString()
+    protected boolean doTestLzwString()
     {
         String inputStr = mInput.getText();
         String compStr = LzwString.compress(inputStr);
@@ -821,6 +982,7 @@ public class TestDialogs extends JFrame
 
         JOptionPane.showMessageDialog(
             this, result.toString(), "Result", JOptionPane.INFORMATION_MESSAGE);
+        return success;
     } /* doTestLzwString */
 
     protected String dumpBytes(String label, List<Byte> bytes)
@@ -867,8 +1029,9 @@ public class TestDialogs extends JFrame
 
     } /* dumpBytes */
 
-    protected void doAsciiContentTest(StringWriter writer)
+    protected boolean doAsciiContentTest(StringWriter writer)
     {
+        boolean result = false;
         AsciiContentTest tc = new AsciiContentTest(writer);
 
         try
@@ -900,17 +1063,22 @@ public class TestDialogs extends JFrame
                     }
                 }
             }
-            execStdTestCase(tc, writer);
+            result = execStdTestCase(tc, writer);
         }
         catch (Exception ex)
         {
             writer.write("\n" + ex.getLocalizedMessage() + "\n");
-            mDataReviewDialog.show(writer.toString());
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
         }
+        return result;
     } /* doAsciiContentTest */
 
-    protected void doTableCellWWTest(StringWriter writer)
+    protected boolean doTableCellWWTest(StringWriter writer)
     {
+        boolean result = false;
         TableCellRendererWordWrapTest tc =
             new TableCellRendererWordWrapTest(writer);
 
@@ -920,59 +1088,78 @@ public class TestDialogs extends JFrame
             {
                 tc.addTestCase(mInput.getText(), 0);
             }
-            execStdTestCase(tc, writer);
+            result = execStdTestCase(tc, writer);
         }
         catch (Exception ex)
         {
             writer.write("\n" + ex.getLocalizedMessage() + "\n");
-            mDataReviewDialog.show(writer.toString());
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
         }
+        return result;
     } /* doTableCellWWTest */
 
-    protected void doLzwStats(StringWriter writer)
+    protected boolean doLzwStats(StringWriter writer)
     {
-        LzwStatsCollector tc = new LzwStatsCollector(writer);
-        if (mForceBinFile.isSelected())
-        {
-            tc.setVerbose(true);
-        }
+        boolean result = false;
         try
         {
-            if (mUseInput.isSelected())
+            boolean useInput = mUseInput.isSelected();
+            boolean useFile = mUseFile.isSelected();
+            boolean forceBin = mForceBinFile.isSelected();
+
+            LzwStatsCollector tc = new LzwStatsCollector(writer);
+
+            if (!(useInput || useFile))
             {
-                tc.addTestCase(mInput.getText());
+                informUser("Must select 'Use Input' or 'Use File', or both");
             }
-            if (mUseFile.isSelected())
+            else
             {
-                // browse for files/directories
-                informUser(
-                    "File/Directory selection will continue until Cancelled.");
-
-                mFileChooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
-                int retVal = JFileChooser.APPROVE_OPTION;
-
-                do
+                if (useInput)
                 {
-                    retVal = mFileChooser.showOpenDialog(this);
-                    if (JFileChooser.APPROVE_OPTION == retVal)
-                    {
-                        tc.addTestSource(mFileChooser.getSelectedFile());
-                    }
+                    tc.addTestCase(mInput.getText());
                 }
-                while (JFileChooser.APPROVE_OPTION == retVal);
-                mFileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+                if (useFile)
+                {
+                    // browse for files/directories
+                    informUser(
+                        "File/Directory selection will continue until Cancelled.");
+
+                    mFileChooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
+                    int retVal = JFileChooser.APPROVE_OPTION;
+
+                    do
+                    {
+                        retVal = mFileChooser.showOpenDialog(this);
+                        if (JFileChooser.APPROVE_OPTION == retVal)
+                        {
+                            tc.addTestSource(
+                                mFileChooser.getSelectedFile(), forceBin);
+                        }
+                    }
+                    while (JFileChooser.APPROVE_OPTION == retVal);
+                    mFileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+                }
+                result = execStdTestCase(tc, writer);
             }
-            execStdTestCase(tc, writer);
         }
         catch (Exception ex)
         {
             writer.write("\n" + ex.getLocalizedMessage() + "\n");
-            mDataReviewDialog.show(writer.toString());
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
         }
+        return result;
     } /* doAsciiContentTest */
 
-    protected void doTestLzwBytes(StringWriter writer)
+    protected boolean doTestLzwBytes(StringWriter writer)
     {
+        boolean result = false;
         LzwBytesTestCase tc = new LzwBytesTestCase(writer);
 
         try
@@ -1005,17 +1192,22 @@ public class TestDialogs extends JFrame
                     }
                 }
             }
-            execStdTestCase(tc, writer);
+            result = execStdTestCase(tc, writer);
         }
         catch (Exception ex)
         {
             writer.write("\n" + ex.getLocalizedMessage() + "\n");
-            mDataReviewDialog.show(writer.toString());
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
         }
-    } /* doTestOldLzwBytes */
+        return result;
+    } /* doTestLzwBytes */
 
-    protected void doTestOldLzwBytes(StringWriter writer)
+    protected boolean doTestOldLzwBytes(StringWriter writer)
     {
+        boolean result = false;
         OldLzwBytesTestCase tc = new OldLzwBytesTestCase(writer);
 
         try
@@ -1048,13 +1240,17 @@ public class TestDialogs extends JFrame
                     }
                 }
             }
-            execStdTestCase(tc, writer);
+            result = execStdTestCase(tc, writer);
         }
         catch (Exception ex)
         {
             writer.write("\n" + ex.getLocalizedMessage() + "\n");
-            mDataReviewDialog.show(writer.toString());
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
         }
+        return result;
     } /* doTestOldLzwBytes */
 
     /* Obsolete
@@ -1097,7 +1293,10 @@ public class TestDialogs extends JFrame
         catch (Exception ex)
         {
             writer.write("\n" + ex.getLocalizedMessage() + "\n");
-            mDataReviewDialog.show(writer.toString());
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
         }
     } /* doTestOldLzwFile */
 
@@ -1205,11 +1404,9 @@ public class TestDialogs extends JFrame
         }
     } /* class TestDocGen */
 
-    protected void doDocEncTest()
+    protected boolean doDocEncTest(StringWriter writer)
     {
-        StringBuilder buff = new StringBuilder();
-
-        boolean isVerbose = true;
+        boolean isVerbose = mIsVerbose.isSelected();
         List<Byte> prevEncDoc = null;
         byte lvl = 0;
         boolean okay = true;
@@ -1225,15 +1422,15 @@ public class TestDialogs extends JFrame
             catch (Exception ex)
             {
                 docLenOkay = false;
-                buff.append(ex.getMessage());
-                buff.append("\n\n*** Test Aborted before start ***\n");
+                writer.write(ex.getMessage());
+                writer.write("\n\n*** Test Aborted before start ***\n");
             }
         }
         else
         {
-            buff.append("Using default doc-length of ");
-            buff.append(Integer.toString(docLen));
-            buff.append("\n");
+            writer.write("Using default doc-length of ");
+            writer.write(Integer.toString(docLen));
+            writer.write("\n");
         }
         TimePoint startTime = new TimePoint();
 
@@ -1244,19 +1441,19 @@ public class TestDialogs extends JFrame
             final Set<Character> ctlChars = docGen.getCtlChars();
             final EncMgrForTest encMgr = new EncMgrForTest();
 
-            buff.append("    Test Doc size is ");
-            buff.append(Integer.toString(testDoc.length()));
-            buff.append("\n");
+            writer.write("    Test Doc size is ");
+            writer.write(Integer.toString(testDoc.length()));
+            writer.write("\n");
 
             while ((lvl < 22) && okay)
             {
-                buff.append("Test level ");
+                writer.write("Test level ");
                 if (10 > lvl)
                 {
-                    buff.append(" ");
+                    writer.write(" ");
                 }
-                buff.append(Integer.toString(lvl));
-                buff.append(": ");
+                writer.write(Integer.toString(lvl));
+                writer.write(": ");
 
                 startTime.setNow();
 
@@ -1270,9 +1467,9 @@ public class TestDialogs extends JFrame
                         null);
                 if (isVerbose)
                 {
-                    buff.append("\n    Enc size is ");
-                    buff.append(Integer.toString(encDoc.size()));
-                    buff.append("\n");
+                    writer.write("\n    Enc size is ");
+                    writer.write(Integer.toString(encDoc.size()));
+                    writer.write("\n");
                 }
                 String decDoc =
                     encMgr.decrypt(new ArrayList<>(encDoc), "", null);
@@ -1281,9 +1478,9 @@ public class TestDialogs extends JFrame
 
                 if (isVerbose)
                 {
-                    buff.append("    Dec size is ");
-                    buff.append(Integer.toString(decDoc.length()));
-                    buff.append("\n    ");
+                    writer.write("    Dec size is ");
+                    writer.write(Integer.toString(decDoc.length()));
+                    writer.write("\n    ");
                 }
                 //flb.test.TestCase.dumpBytes(System.out, "  encDoc", encDoc, 8);
 
@@ -1291,46 +1488,50 @@ public class TestDialogs extends JFrame
                 {
                     if (prevEncDoc.equals(encDoc))
                     {
-                        buff.append("Enc not new??? ");
+                        writer.write("Enc not new??? ");
                         System.out.println("Enc not new?");
                         //okay = false;
                     }
                     else
                     {
-                        buff.append("Enc diff okay. ");
+                        writer.write("Enc diff okay. ");
                     }
-                    //buff.append(expectEq(prevEncDoc, encDoc, (8 < lvl)));
+                    //writer.write(expectEq(prevEncDoc, encDoc, (8 < lvl)));
                 }
                 if (testDoc.equals(decDoc))
                 {
-                    buff.append("Dec pass. ");
+                    writer.write("Dec pass. ");
                 }
                 else
                 {
-                    buff.append("Dec fail.\n");
-                    buff.append(decDoc);
+                    writer.write("Dec fail.\n");
+                    writer.write(decDoc);
                     okay = false;
                 }
-                buff.append(" elapsed secs = ");
-                buff.append(elapsedStr);
-                buff.append("\n");
+                writer.write(" elapsed secs = ");
+                writer.write(elapsedStr);
+                writer.write("\n");
                 prevEncDoc = encDoc;
                 ++lvl;
             } // end while more levels
         }
         catch (Exception ex)
         {
-            buff.append("\n");
+            writer.write("\n");
             StringWriter stringWriter = new StringWriter();
             PrintWriter stackWriter = new PrintWriter(stringWriter);
             ex.printStackTrace(stackWriter);
             stackWriter.close();
-            buff.append(stringWriter.toString());
+            writer.write(stringWriter.toString());
         }
-        mDataReviewDialog.show(buff.toString());
+        if (!mPostponeDataReview)
+        {
+            mDataReviewDialog.show(writer.toString());
+        }
+        return okay;
     } /* doDocEncTest */
 
-    protected void doLongShiftCheck()
+    protected boolean doLongShiftCheck(StringWriter writer)
     {
         if (0 == mIntLen)
         {
@@ -1340,63 +1541,138 @@ public class TestDialogs extends JFrame
         long val = (long)ival;
         long pval = val;
 
-        StringBuilder buff = new StringBuilder();
-        //buff.append("base int:   ");
-        //buff.append(Integer.toHexString(ival));
-        //buff.append("\n");
+        //writer.write("base int:   ");
+        //writer.write(Integer.toHexString(ival));
+        //writer.write("\n");
 
         for (int i = 0; i <= 36 && 0 != val; ++i)
         {
-            buff.append("[");
-            buff.append(Integer.toString(i));
-            buff.append("]: ");
-            buff.append(Long.toHexString(val));
-            buff.append(" << 1 = ");
+            writer.write("[");
+            writer.write(Integer.toString(i));
+            writer.write("]: ");
+            writer.write(Long.toHexString(val));
+            writer.write(" << 1 = ");
             pval = val;
             val = val << 1;
-            buff.append(Long.toHexString(val));
-            buff.append("\n");
+            writer.write(Long.toHexString(val));
+            writer.write("\n");
         }
         val = pval >> 1;
-        buff.append("[xx]: ");
-        buff.append(Long.toHexString(pval));
-        buff.append(" >> 1 = ");
-        buff.append(Long.toHexString(val));
-        buff.append("\n");
+        writer.write("[xx]: ");
+        writer.write(Long.toHexString(pval));
+        writer.write(" >> 1 = ");
+        writer.write(Long.toHexString(val));
+        writer.write("\n");
 
         val = pval >>> 1;
-        buff.append("[,]: ");
-        buff.append(Long.toHexString(pval));
-        buff.append(" >>> 1 = ");
-        buff.append(Long.toHexString(val));
-        buff.append("\n");
+        writer.write("[,]: ");
+        writer.write(Long.toHexString(pval));
+        writer.write(" >>> 1 = ");
+        writer.write(Long.toHexString(val));
+        writer.write("\n");
 
-        JOptionPane.showMessageDialog(
-            this, buff.toString(), "Result", JOptionPane.INFORMATION_MESSAGE);
-
+        if (!mPostponeDataReview)
+        {
+            mDataReviewDialog.show(writer.toString());
+        }
+        return true;
     } /* doLongShiftCheck */
 
-    protected void doGenPrimes()
+    private Integer mPrimeLimit = Integer.valueOf(65600);
+    protected boolean doGenPrimes(StringWriter writer)
     {
-        StringWriter writer = new StringWriter();
+        boolean result = false;
 
         try
         {
             String answer =
                 JOptionPane.showInputDialog(
-                    this, "Enter prime max limit", "65600");
-            PrimeTest thisTest =
-                new PrimeTest(Integer.parseInt(answer), writer);
-
-            execStdTestCase(thisTest, writer);
+                    this, "Enter prime max limit", mPrimeLimit.toString());
+            Integer limit = Integer.parseInt(answer);
+            PrimeTest thisTest = new PrimeTest(limit, writer);
+            mPrimeLimit = limit;
+            result = execStdTestCase(thisTest, writer);
         }
         catch (Exception ex)
         {
             writer.write(ex.getLocalizedMessage());
-            mDataReviewDialog.show(writer.toString());
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
         }
+        return result;
 
     } /* doGenPrimes */
+
+    private final LcgParamRequestDialog mLcgParamDlg =
+        new LcgParamRequestDialog(this);
+    protected boolean doLcgCheck(LcgTypeEnum lcgType, StringWriter writer)
+    {
+        boolean result = false;
+        mLcgParamDlg.setLcgType(lcgType);
+        mLcgParamDlg.setVisible(true);
+
+        if (mLcgParamDlg.isSaveNeeded())
+        {
+            List<Integer> valList = new LinkedList<>();
+
+            try
+            {
+                //LinearCongruentialGen lcg = mLcgParamDlg.getLcg();
+                flb.seq.SequenceBoundable<Integer> lcg = mLcgParamDlg.getLcg();
+                int range = mLcgParamDlg.getRange();
+
+                for (int i = 0; i < range; ++i)
+                {
+                    if ((0 == (i % 10)) && (0 != i))
+                    {
+                        writer.write("\n");
+                    }
+                    int val = lcg.next();
+                    valList.add(val);
+                    writer.write(" ");
+                    writer.write(
+                        Formatting.prefixToWidth(
+                            ' ', 4, Integer.toString(val)));
+                }
+                // check stats
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                writer.write("\n" + ex.getLocalizedMessage());
+            }
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
+            // verbose->show plots
+        }
+        return result;
+    } /* doLcgCheck */
+
+    protected boolean doTimeRemProgStrTest(StringWriter writer)
+    {
+        boolean result = false;
+
+        try
+        {
+            ProgStrGenTimeRemTest thisTest =
+                new ProgStrGenTimeRemTest(writer);
+
+            result = execStdTestCase(thisTest, writer);
+        }
+        catch (Exception ex)
+        {
+            writer.write(ex.getLocalizedMessage());
+            if (!mPostponeDataReview)
+            {
+                mDataReviewDialog.show(writer.toString());
+            }
+        }
+        return result;
+    } /* doTimeRemProgStrTest */
 
     /**
      * Standard test case method using separate StringWriter for user
@@ -1418,18 +1694,79 @@ public class TestDialogs extends JFrame
      * rather than the one in use by the TestCase itself.
      *
      * @param thisTest TestCase to run.
-     * @param writer Writer to use for user fedback.
+     * @param writer Writer to use for user feedback.
+     *
+     * @return True if test passed, false otherwise
      */
-    protected void execStdTestCase(TestCase thisTest, Writer writer)
+    protected boolean execStdTestCase(TestCase thisTest, Writer writer)
     {
+        boolean isPass = true;
         thisTest.setVerbose(mIsVerbose.isSelected());
-        boolean isPass = thisTest.runTests();
 
-        thisTest.announceFinalReport(writer);
-        mDataReviewDialog.show(writer.toString());
-
+        try
+        {
+            if (thisTest instanceof ProgStrGenTimeRemTest)
+            {
+                mBkgTestCase = (ProgStrGenTimeRemTest)thisTest;
+                mGoBtn.enable(false);
+                mBkgWriter = writer;
+                isPass =
+                    mBkgTestCase.execBackgroundTests(
+                        mBackgroundEnableFunction, mPostponeDataReview);
+            }
+            else
+            {
+                isPass = thisTest.runTests();
+                thisTest.announceFinalReport(writer);
+                if (!mPostponeDataReview)
+                {
+                    mDataReviewDialog.show(writer.toString());
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            informUser(ex.toString());
+        }
+        return isPass;
 
     } /* execStdTestCase */
+
+    private ProgStrGenTimeRemTest mBkgTestCase = null;
+    private Writer mBkgWriter = null;
+
+    private final BooleanConsumer mBackgroundEnableFunction =
+        (t)->{
+            /*
+            System.out.println(
+                "BEF(" + Boolean.toString(t)
+                + "): PDR=" + Boolean.toString(mPostponeDataReview)
+                + (t ? "\n": "")
+                );
+            //*/
+            mGoBtn.setEnabled(t && !mPostponeDataReview);
+
+            if (t)
+            {
+                if (null != mBkgTestCase)
+                {
+                    mBkgTestCase.announceFinalReport(mBkgWriter);
+                }
+                if (!mPostponeDataReview)
+                {
+                    if (null != mBkgWriter)
+                    {
+                        showDataReview(mBkgWriter.toString());
+                    }
+                }
+                mBkgTestCase = null;
+                mBkgWriter = null;
+            }
+        };
+    private void showDataReview(String msg)
+    {
+        mDataReviewDialog.show(msg);
+    }
 
     /**
      * Application main entry point.

@@ -46,6 +46,24 @@ package flb.progressBars;
 public interface ProgressIncrementer
 {
     /**
+     * ProgressIncrementer to use when there is no need to report progress.
+     *
+     * This is useful as an argument when methods designed to report
+     * progress are being called in instances where there is no reason to
+     * actually report progress.
+     */
+    public static ProgressIncrementer IGNORE_ALL =
+        new ProgressIncrementer()
+        {
+            @Override
+            public void increaseProgressBy(int amount) {/* do nothing */}
+            @Override
+            public void incrementProgress() {/* do nothing */}
+            @Override
+            public void setProgressMax(int maxVal) {/* do nothing */}
+        };
+
+    /**
      * Increases the current progress value by the given amount.
      *
      * The default implementation iterates {@code amount} time calling
@@ -75,7 +93,7 @@ public interface ProgressIncrementer
     /**
      * Sets the maximum value expected for progress.
      *
-     * @param maxVal Maximum value progress is expected to reach.xs
+     * @param maxVal Maximum value progress is expected to reach.
      *
      ***********************************************************************
      */

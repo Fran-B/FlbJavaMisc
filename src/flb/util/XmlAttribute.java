@@ -26,6 +26,8 @@
  */
 package flb.util;
 
+import java.util.Objects;
+
 /**
  * Object to contain an XML Element Attribute.
  *
@@ -40,17 +42,34 @@ public class XmlAttribute
     private String mValue;
 
     /**
-     * Constructor for class XmlAttribute
+     * Constructor for class XmlAttribute.
+     *
+     * <p><b>Note</b> that there is a difference between specifying null
+     * versus an empty string for the value in that the resulting attribute
+     * specification will have ="" appended in the case of the empty string
+     * whereas that will be omitted when the value is specified as null.
      *
      * @param name String containing the name for this attribute.
-     * @param value String containing the value for this attribute.
+     *
+     * @param value String containing the value for this attribute; may be
+     *      null.
+     *
+     * @throws NullPointerException when name is null.
      *
      ***********************************************************************
      */
     public XmlAttribute(String name, String value)
+        throws NullPointerException
     {
-        mName = new String(name);
-        mValue = new String(value);
+        mName =
+            new String(
+                Objects.requireNonNull(name, "'name' must not be null"));
+        String valStr = null;
+        if (null == value)
+        {
+            valStr = new String(value);
+        }
+        mValue = valStr;
     } /* XmlAttribute */
 
     /**
@@ -81,13 +100,25 @@ public class XmlAttribute
      * One good example is the HTML 'style' attribute that actually contains
      * a number of formatting characteristics in a single attribute.
      *
+     * </p><p>
+     *
+     * <b>Note</b> that when 'null' was supplied for the initial value the
+     * new value after this call will be the given {@code sfx}.
+     *
      * </p>
      * @param sfx String containing the content to append.
+     *
+     * @throws NullPointerException when the original value was set to null.
      *
      ***********************************************************************
      */
     public void appendValueString(String sfx)
+        throws NullPointerException
     {
+        if (null == mValue)
+        {
+            mValue = "";
+        }
         mValue += sfx;
     } /* appendValueString */
 
@@ -102,10 +133,12 @@ public class XmlAttribute
     {
         StringBuilder result = new StringBuilder();
         result.append(mName);
-        result.append("=\"");
-        result.append(mValue);
-        result.append('"');
-
+        if (null != mValue)
+        {
+            result.append("=\"");
+            result.append(mValue);
+            result.append('"');
+        }
         return result.toString();
     } /* toString */
 }

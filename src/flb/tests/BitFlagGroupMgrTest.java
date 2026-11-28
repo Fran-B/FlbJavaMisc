@@ -61,7 +61,12 @@ public class BitFlagGroupMgrTest extends TestCase
      * Methods required by parent
      ***********************************************************************
      */
-    public boolean runTests()
+    /**
+     * {@inheritDoc}
+     ***********************************************************************
+     */
+    @Override
+    public boolean runTests() throws Exception
     {
         boolean result = true;
         List<TestDef> tests = getTestDefs();
@@ -93,7 +98,7 @@ public class BitFlagGroupMgrTest extends TestCase
             mExpExceptMsg = expExceptMsg;
         } /* TestDef */
 
-        public boolean runTests()
+        public boolean runTests() throws Exception
         {
             boolean result = true;
             startTest(mTestName);
@@ -297,52 +302,52 @@ public class BitFlagGroupMgrTest extends TestCase
         result.add(
             new BadDefTestDef(
                 "negShiftCnt",
-                "'lsbShift' must be zero or greater",
+                "java.lang.RuntimeException: 'lsbShift' must be zero or greater",
                 new MgrGen(new GroupDef("", -1, 1))
             ));
         /*
         result.add(
             new BadDefTestDef(
                 "zeroShiftCnt",
-                "'lsbShift' must be greater than zero",
+                "java.lang.RuntimeException: 'lsbShift' must be greater than zero",
                 new MgrGen(new GroupDef("", 0, 1))
             ));
         //*/
         result.add(
             new BadDefTestDef(
                 "negBitCnt",
-                "'bitCount' must be greater than zero",
+                "java.lang.RuntimeException: 'bitCount' must be greater than zero",
                 new MgrGen(new GroupDef("", 1, -2))
             ));
         result.add(
             new BadDefTestDef(
                 "zeroBitCnt",
-                "'bitCount' must be greater than zero",
+                "java.lang.RuntimeException: 'bitCount' must be greater than zero",
                 new MgrGen(new GroupDef("", 1, 0))
             ));
         result.add(
             new BadDefTestDef(
                 "bigBitCnt",
-                "'bitCount' must not exceed 32",
+                "java.lang.RuntimeException: 'bitCount' must not exceed 32",
                 new MgrGen(new GroupDef("", 0, 33))
             ));
         result.add(
             new BadDefTestDef(
                 "bigShiftCnt",
-                "'lsbShift' must be less than 64",
+                "java.lang.RuntimeException: 'lsbShift' must be less than 64",
                 new MgrGen(new GroupDef("", 64, 8))
             ));
         result.add(
             new BadDefTestDef(
                 "badSetId",
-                "Group to set not defined; sid",
+                "java.lang.RuntimeException: Group to set not defined; sid",
                 new MgrGen(new GroupDef("gid", 0, 8)),
                 "gid", "sid"
             ));
         result.add(
                 new BadDefTestDef(
                 "badGetId",
-                "Group to get not defined; gid",
+                "java.lang.RuntimeException: Group to get not defined; gid",
                 new MgrGen(new GroupDef("sid", 0, 8)),
                 "gid", "sid"
             ));

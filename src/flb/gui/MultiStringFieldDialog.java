@@ -46,19 +46,26 @@ import javax.swing.WindowConstants;
  * Dialog for entering or modifying information in Multiple String Fields.
  *
  * When editing an object that contains multiple fields, it is useful
- * to be able to provide user access to all fields.  This dialog
+ * to be able to provide user access to all those fields.  This dialog
  * provides the ability to display that information and provide user
- * controls for properly responding to the caller.  It provides the
+ * controls for properly responding to the caller by providing the
  * user with two choices: Save or Cancel.
  *
  * <p>
  *
- * Use of either one will cause the setVisible() method to return.
+ * Use of either one will cause the setVisible() method to return. The
+ * {@link isSaveNeeded} method can then be called to determine if the user
+ * chose "save" rather than "cancel".
  *
  * </p><p>
  *
  * There is also the ability to supply a "validating"
- * {@link Predicate} for this dialog to help ensure the input is valid.
+ *
+ * {@link Predicate} for this dialog to help ensure the input is
+ * valid.  When this is supplied, the user will not be allowed to use
+ * the "save" button to close this dialog unless the provided
+ *
+ * {@link Predicate} returns true.
  *
  * </p>
  ***************************************************************************
@@ -66,7 +73,7 @@ import javax.swing.WindowConstants;
 public class MultiStringFieldDialog extends JDialog
 {
     /** Panel containing field content. */
-    private final MultiStringFieldContentPanel mContentPanel;
+    protected final MultiStringFieldContentPanel mContentPanel;
 
     /** Button for user to use to cancel changes. */
     //private final JButton mCancelButton = new JButton("Cancel");
@@ -83,7 +90,10 @@ public class MultiStringFieldDialog extends JDialog
      * Constructor for class MultiStringFieldDialog.
      *
      * <b>Note</b> that the {@code validator} is expected to return true
-     * when the fields are considered "valid".
+     * only when the fields contain strings that are considered "valid".
+     * Said {@code validator} is expected to provide the user with a dialog
+     * indicating what is not valid about the provided strings before
+     * returning false.
      *
      * @param owner Window that owns the dialog.
      * @param modal Set true if dialog should be modal.
@@ -122,17 +132,16 @@ public class MultiStringFieldDialog extends JDialog
     } /* MultiStringFieldDialog */
 
     /**
-     * Sets the information to be shown and potentially modified.
+     * Gets the panel containing field content.
      *
-     * @param data Collection of entry information (strings) to operate upon.
+     * @return {@link MultiStringFieldContentPanel} containing field content.
      *
      *************************************************************************
      */
-    public void setInfo(Collection<String> data)
+    public MultiStringFieldContentPanel getContentPanel()
     {
-        mContentPanel.setContent(data);
-        this.pack();
-    } /* setInfo */
+        return mContentPanel;
+    } /* getContentPanel */
 
     /**
      * Gets the current information held by this dialog
@@ -145,6 +154,19 @@ public class MultiStringFieldDialog extends JDialog
     {
         return mContentPanel.getContent();
     } /* getInfo */
+
+    /**
+     * Sets the information to be shown and potentially modified.
+     *
+     * @param data Collection of entry information (strings) to operate upon.
+     *
+     *************************************************************************
+     */
+    public void setInfo(Collection<String> data)
+    {
+        mContentPanel.setContent(data);
+        this.pack();
+    } /* setInfo */
 
     /**
      * Creates a panel containing the needed control buttons.

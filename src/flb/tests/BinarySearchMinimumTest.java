@@ -211,6 +211,7 @@ public class BinarySearchMinimumTest extends TestCase
      */
     @Override
     public boolean runTests()
+        throws Exception
     {
         boolean result = true;
         List<TestDef> tests = getTestDefs();
@@ -226,6 +227,7 @@ public class BinarySearchMinimumTest extends TestCase
     } /* runTests */
 
     public boolean runTest(TestDef def)
+        throws Exception
     {
         boolean result = true;
         boolean passMinMax = false;
@@ -338,16 +340,21 @@ public class BinarySearchMinimumTest extends TestCase
           | -9  |   n | none  | set max low
           |  9  |   n | none  | set min high
          */
-        result.add(new TestDef("'compFunc' must not be null"));
-        result.add(new TestDef("Convergence failure", 1, 26));
         result.add(new TestDef(
-            "Search range maximum (2) must be greater than the minumum (9)",
+            "java.lang.NullPointerException: 'compFunc' must not be null"));
+        result.add(new TestDef(
+            "flb.util.AlgorithmFailureException: Convergence failure", 1, 26));
+        result.add(new TestDef(
+            "java.lang.IllegalArgumentException: "
+            + "Search range maximum (2) must be greater than the minumum (9)",
             9, 2));
         result.add(new TestDef(
-            "Search range maximum (-1) must be greater than the minumum (0)",
+            "java.lang.IllegalArgumentException: "
+            + "Search range maximum (-1) must be greater than the minumum (0)",
             null, -1));
         result.add(new TestDef(
-            "Search range maximum (8) must be greater than the minumum (9)",
+            "java.lang.IllegalArgumentException: "
+            + "Search range maximum (8) must be greater than the minumum (9)",
             9, null));
         /*
           Normal tests

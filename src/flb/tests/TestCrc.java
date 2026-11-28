@@ -60,7 +60,8 @@ public class TestCrc extends TestCase
      * Methods required by parent
      ***********************************************************************
      */
-    public boolean runTests()
+    @Override
+    public boolean runTests() throws Exception
     {
         boolean result = true;
         List<TestDef> tests = getTestDefs();
@@ -140,7 +141,7 @@ public class TestCrc extends TestCase
         mExpCrcBytes = expCrcBytes;
         mExpExcept = expExcept;
         }
-        public boolean runTest()
+        public boolean runTest() throws Exception
         {
             boolean result = true;
             startTest(mName);
@@ -477,7 +478,8 @@ public class TestCrc extends TestCase
                 1, // byte cnt
                 0x076, // exp crc
                 Arrays.asList(Byte.valueOf((byte)0x76)),
-                "CRC generator pattern cannot be zero."
+                "java.lang.IllegalArgumentException: "
+                + "CRC generator pattern cannot be zero."
                 )
             );
     } /* getTestDefs */

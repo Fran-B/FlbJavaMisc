@@ -59,7 +59,8 @@ public class TestCompactAscii extends TestCase
      * Methods required by parent
      ***********************************************************************
      */
-    public boolean runTests()
+    @Override
+    public boolean runTests() throws Exception
     {
         boolean result = true;
         List<TestDef> tests = getTestDefs();
@@ -89,7 +90,7 @@ public class TestCompactAscii extends TestCase
             mTestStr = testStr;
             mExpExcept = expExcept;
         }
-        public boolean runTests()
+        public boolean runTests() throws Exception
         {
             boolean result = true;
             startTest(mTestStr);
@@ -151,23 +152,29 @@ public class TestCompactAscii extends TestCase
             new TestDef("ABCDEFGHIJ"),
             // null in middle
             new TestDef("A\u0000B",
-                "NULL char not allowed in string; found at index 1"),
+                "java.lang.RuntimeException: "
+                    + "NULL char not allowed in string; found at index 1"),
             // dele in middle
             new TestDef("A\u007FB",
-                "DELETE char not allowed in string; found at index 1"),
+                "java.lang.RuntimeException: "
+                    + "DELETE char not allowed in string; found at index 1"),
             // null at end
             new TestDef("AB\u0000",
-                "NULL char not allowed in string; found at index 2"),
+                "java.lang.RuntimeException: "
+                    + "NULL char not allowed in string; found at index 2"),
             // dele at end
             new TestDef("AB\u007F",
-                "DELETE char not allowed in string; found at index 2"),
+                "java.lang.RuntimeException: "
+                    + "DELETE char not allowed in string; found at index 2"),
             new TestDef("1234567"),
             // 7+null at end
             new TestDef("N234567\u0000",
-                "NULL char not allowed in string; found at index 7"),
+                "java.lang.RuntimeException: "
+                    + "NULL char not allowed in string; found at index 7"),
             // 7+dele at end
             new TestDef("D234567\u007F",
-                "DELETE char not allowed in string; found at index 7")
+                "java.lang.RuntimeException: "
+                    + "DELETE char not allowed in string; found at index 7")
             );
     } /* getTestDefs */
 

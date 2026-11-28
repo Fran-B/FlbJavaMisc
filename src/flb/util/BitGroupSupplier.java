@@ -192,7 +192,8 @@ public class BitGroupSupplier<T extends Number, V extends Number>
      *
      * </p>
      *
-     * @return A value containing the next group of bits from the input.
+     * @return A value containing the next group of bits from the input;
+     *      null when no more bits exist.
      *
      ***********************************************************************
      */
@@ -242,6 +243,10 @@ public class BitGroupSupplier<T extends Number, V extends Number>
     /**
      * Gets a list of bit-groups of the current group size.
      *
+     * <p><b>Note</b> that the returned list will contain fewer than
+     * {@code listSize} members when {@link #isEmpty} returns true
+     * either before or during the process.
+     *
      * @param listSize number of values to place in the returned list.
      *
      * @return {@link List} containing the next {@code listSize} groups.
@@ -255,7 +260,7 @@ public class BitGroupSupplier<T extends Number, V extends Number>
     {
         ArrayList<V> result = new ArrayList<>(listSize);
 
-        for (int i = 0; i < listSize; ++i)
+        for (int i = 0; (i < listSize) && !isEmpty(); ++i)
         {
             result.add(this.get());
         }
@@ -265,6 +270,10 @@ public class BitGroupSupplier<T extends Number, V extends Number>
     /**
      * Gets a list of bit-groups of the current group size using a different
      * group-type for the list members.
+     *
+     * <p><b>Note</b> that the returned list will contain fewer than
+     * {@code listSize} members when {@link #isEmpty} returns true
+     * either before or during the process.
      *
      * @param <U> Type of object returned in the resulting list.
      *
@@ -283,7 +292,7 @@ public class BitGroupSupplier<T extends Number, V extends Number>
     {
         ArrayList<U> result = new ArrayList<>(listSize);
 
-        for (int i = 0; i < listSize; ++i)
+        for (int i = 0; (i < listSize) && !isEmpty(); ++i)
         {
             result.add(valConvertFunc.apply(this.get()));
         }

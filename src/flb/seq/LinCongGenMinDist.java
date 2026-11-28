@@ -59,7 +59,7 @@ public class LinCongGenMinDist extends LinearCongruentialGen
     private int mPrevVal;
 
     /**
-     * Full parameter constructor for class LinCongGenMinDist
+     * General parameter constructor for class LinCongGenMinDist
      *
      * @param p1 First equation parameter.
      * @param p2 Second equation parameter.
@@ -72,7 +72,27 @@ public class LinCongGenMinDist extends LinearCongruentialGen
     public LinCongGenMinDist(
         int p1, int p2, int rng, int x0, int minDist)
     {
-        super(p1, p2, rng, x0);
+        this(p1, p2, rng, x0, 0, minDist);
+
+    } /* LinCongGenMinDist */
+
+    /**
+     * Full parameter constructor for class LinCongGenMinDist
+     *
+     * @param p1 First equation parameter.
+     * @param p2 Second equation parameter.
+     * @param rng Range parameter used in the equation.
+     * @param x0 Initial value to use for X in the equation.
+     * @param offset Value added to the LCG result by the {@link next} method.
+     *      This is the only parameter that is allowed to be negative.
+     * @param minDist Minimum value separation to enforce.
+     *
+     ***********************************************************************
+     */
+    public LinCongGenMinDist(
+        int p1, int p2, int rng, int x0, int offset, int minDist)
+    {
+        super(p1, p2, rng, x0, offset);
         mMinDist = minDist % getRange();
 
         initSetup();
@@ -102,22 +122,19 @@ public class LinCongGenMinDist extends LinearCongruentialGen
         if (mMinDist > (getRange() / 2))
         {
             throw new RuntimeException(
-                "Min distance more than half LCG range not allwed.");
+                "Min distance more than half LCG range not allowed.");
         }
     } /* initSetup */
 
     /**
-     * Gets the next value in the sequence.
-     *
-     * Interface method required by Sequence
-     *
-     * @return Next integer value in the sequence plus the offset.
-     *
+     * {@inheritDoc}
      ***********************************************************************
      */
+    @Override
     public Integer next()
     {
         Integer result = null;
+        int zeroDistCnt = 0;
 
         Iterator<Integer> it = mDelayedList.iterator();
         while (it.hasNext() && (null == result))
@@ -137,6 +154,15 @@ public class LinCongGenMinDist extends LinearCongruentialGen
             if (mMinDist < dist)
             {
                 result = tmp;
+            }
+            else if (0 == dist)
+            {
+                // ignore repeats, but not too many
+                if (2 < ++zeroDistCnt)
+                {
+                    throw new RuntimeException(
+                        "LCG-Min-Dist failed to obtain new value");
+                }
             }
             else
             {

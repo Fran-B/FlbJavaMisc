@@ -71,13 +71,6 @@ public class PrimeTest extends TestCase
         mLimit = limit;
     } /* PrimeTest */
 
-    /* ****
-    public String getHtmlResults()
-    {
-        return mHtmlResults;
-
-    } /* getHtmlResults */
-
     public int genPrimeListing()
     {
         startTest("Prime Gen below " + Integer.toString(mLimit));
@@ -85,16 +78,23 @@ public class PrimeTest extends TestCase
         long start = System.currentTimeMillis();
         List<Integer> primes = PrimeIntGenerator.generatePrimes(mLimit);
         long finish = System.currentTimeMillis();
+        double elapsedSecs = (finish - start) / 1000.0;
 
         announce(
             "Completed; "
             + Integer.toString(primes.size())
             + " values found in "
-            + Long.toString(finish - start)
-            + " mSec.");
+            + flb.util.DurationStrings.secsToString(elapsedSecs)
+            /*+ Long.toString(finish - start)
+              + " mSec."*/
+            );
         if (mVerbose)
         {
             dumpIntTable(primes, 10, 6);
+        }
+        else
+        {
+            announce("Set verbose to obtain list of prime numbers.");
         }
         endTest();
         return primes.size();

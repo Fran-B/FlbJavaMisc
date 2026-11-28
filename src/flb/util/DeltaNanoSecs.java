@@ -26,6 +26,8 @@
  */
 package flb.util;
 
+import java.time.Duration;
+
 /**
  * Container for a TimePoint difference in nano-seconds.
  *
@@ -38,7 +40,7 @@ package flb.util;
  *
  ***************************************************************************
  */
-public class DeltaNanoSecs implements DurationConstants
+public class DeltaNanoSecs implements DurationStrings
 {
     private long mNanoDelta;
 
@@ -53,6 +55,43 @@ public class DeltaNanoSecs implements DurationConstants
     {
         mNanoDelta = nanoSecs;
     } /* DeltaNanoSecs */
+
+    /**
+     * Constructor for class DeltaNanoSecs
+     *
+     * @param secs Double number of seconds that represents the delta.
+     *
+     ***********************************************************************
+     */
+    public DeltaNanoSecs(double secs)
+    {
+        double dblNanos = secs * NANO_SECONDS_PER_SECOND;
+
+        if (isOutOfNanosRange(dblNanos))
+        {
+            throw new IllegalArgumentException(
+                "Seconds value "
+                + Double.toString(secs)
+                + " is outside allowed range for DeltaNanoSecs");
+        }
+        mNanoDelta = Double.valueOf(dblNanos).longValue();
+    } /* DeltaNanoSecs */
+
+    /**
+     * Converts the value held by this instance into a {@link Duration}
+     * instance.
+     *
+     * @return {@link Duration} instance representing the value held by
+     *      this instance.
+     *
+     ***********************************************************************
+     */
+    public Duration durationValue()
+    {
+        long wholeSecs = mNanoDelta / NANO_SECONDS_PER_SECOND;
+        long wholeNanos = mNanoDelta - (wholeSecs * NANO_SECONDS_PER_SECOND);
+        return Duration.ofSeconds(wholeSecs, wholeNanos);
+    }
 
     /**
      * Algebraically adds another delta to this one altering this delta.
@@ -146,6 +185,47 @@ public class DeltaNanoSecs implements DurationConstants
     }
 
     /**
+     * Static method to determine if a given number of floating-point
+     * seconds is in range of the values supported by a {@link
+     * DeltaNanoSecs} instance.
+     *
+     * @param secs Double number of seconds to check.
+     *
+     * @return True if the given value is in range allowed for a
+     *      DeltaNanoSecs instance.
+     *
+     ***********************************************************************
+     */
+    public static boolean isOutOfSecsRange(double secs)
+    {
+        double dblNanos = secs * NANO_SECONDS_PER_SECOND;
+
+        return isOutOfNanosRange(dblNanos);
+
+    } /* isOutOfSecsRange */
+
+    /**
+     * Static method to determine if a given number of floating-point
+     * nano-seconds is in range of the values supported by a
+     *
+     * {@link DeltaNanoSecs} instance.
+     *
+     * @param nanoSecs Double number of nano-seconds to check.
+     *
+     * @return True if the given value is in range allowed for a
+     *      DeltaNanoSecs instance.
+     *
+     ***********************************************************************
+     */
+    public static boolean isOutOfNanosRange(double nanoSecs)
+    {
+        return ((Long.MAX_VALUE < nanoSecs)
+                || (Long.MIN_VALUE > nanoSecs)
+                || (!Double.isFinite(nanoSecs))
+                );
+    } /* isOutOfNanosRange */
+
+    /**
      * Sets this delta to zero.
      *
      ***********************************************************************
@@ -154,6 +234,23 @@ public class DeltaNanoSecs implements DurationConstants
     {
         mNanoDelta = 0;
     }
+
+    /**
+     * Method that produces a "duration" string representation of in
+     * terms of a floating-point value with appropriate units.
+     *
+     * This always returns a float representation with appropriate units by
+     * calling {@link DurationStrings#secsToString(double)}
+     *
+     * @return String containing this delta-time period formatted in
+     *      a manner for easy hunman understanding.
+     *
+     ***********************************************************************
+     */
+    public String toDurationString()
+    {
+        return DurationStrings.secsToString(this.getSeconds());
+    } /* toDurationString */
 
     /**
      * Obtains the total nano-seconds value in string form.
@@ -182,7 +279,7 @@ public class DeltaNanoSecs implements DurationConstants
     /**
      * Obtains the value in HH:MM:SS.ss string format.
      *
-     * @see #toHmsString(long, long)
+     * @see #nanosToHmsString(long)
      *
      * @return String form of value converted to HH:MM:SS.ss format.
      *
@@ -190,168 +287,26 @@ public class DeltaNanoSecs implements DurationConstants
      */
     public String toHmsString()
     {
-        return toHmsString(mNanoDelta);
-    } /* toHmsString */
-
-    /**
-     * Static method to obtain the value in HH:MM:SS.ss string format.
-     *
-     * @see #toHmsString(long, long)
-     *
-     * @param nanoSecs Number of nano-seconds to convert.
-     * @return String form of value converted to seconds.
-     *
-     ***********************************************************************
-     */
-    public static String toHmsString(long nanoSecs)
-    {
-        return toHmsString(0, nanoSecs);
-    } /* toHmsString */
-
-    /**
-     * Static method to convert a combination seconds plus nano-seconds
-     * into an HH:MM:SS.ss string format.
-     *
-     * <ul>
-     *   <li>The ".ss" will not be shown when not needed.</li>
-     *   <li>The HH value will expand as needed and may not be understandable
-     *       for values larger than a couple of days (48 hours).</li>
-     *   <li>A dash '-' prefix will appear if the total value is negative.</li>
-     * </ul>
-     *
-     * Since both values are signed, the expectation is that the value
-     * to be represented is (secs + nanoSecs).  This is natural when
-     * both are either positive or negative.  However, when the signs
-     * differ, with neither equal to zero, the result my not be be as
-     * expected.
-     *
-     * <p>
-     *
-     * Note that this is useful for representing {@link java.time.Duration}
-     * values by passing (duration.getSeconds(), duration.getNanos())
-     *
-     * </p>
-     * @param secs Number of seconds to convert.
-     * @param nanoSecs Number of nano-seconds to convert.
-     * @return String form of total.
-     *
-     ***********************************************************************
-     */
-    public static String toHmsString(long secs, long nanoSecs)
-    {
-        StringBuilder buff = new StringBuilder();
-
-        // adjust the magnitude of nanoSecs if needed
-        if (NANO_SECONDS_PER_SECOND < Math.abs(nanoSecs))
-        {
-            // The following creates a sum with correct sign.
-            // Must keep in mind that possibly abs(deltaSecs) > abs(secs)
-            long deltaSecs = nanoSecs / NANO_SECONDS_PER_SECOND;
-
-            secs += deltaSecs;
-            nanoSecs -= deltaSecs * NANO_SECONDS_PER_SECOND;
-        }
-        // Now abs(nanoSecs) < NANO_SECONDS_PER_SECOND
-
-        if ((0 < secs) && (0 > nanoSecs))
-        {
-            // positive secs and negative nanos
-            secs -= 1;
-            nanoSecs += NANO_SECONDS_PER_SECOND; // now positive
-            // even if seconds is zero, overall sign is positive
-        }
-        else if ((0 > secs) && (0 < nanoSecs))
-        {
-            // negative secs and positive nanos
-            secs += 1;
-            nanoSecs = NANO_SECONDS_PER_SECOND - nanoSecs;
-            // positive nanoSecs is guaranteed at this point
-
-            if (0 > secs)
-            {
-                secs = -secs;
-                buff.append("-");
-            }
-        }
-        else if ((0 > nanoSecs) || (0 > secs)) // different signs caught above
-        {
-            // consider both negative, so output sign and invert.
-            buff.append("-");
-            secs = -secs;
-            nanoSecs = -nanoSecs;
-        }
-
-        long rem = secs;
-        long hours = rem / SECONDS_PER_HOUR;
-        rem = rem - (hours *  SECONDS_PER_HOUR);
-
-        long mins = rem / SECONDS_PER_MINUTE;
-        rem -= (mins * SECONDS_PER_MINUTE);
-
-        buff.append(zeroPadStr(2, hours));
-        buff.append(":");
-        buff.append(zeroPadStr(2, mins));
-        buff.append(":");
-        buff.append(zeroPadStr(2, rem));
-
-        if (0 < nanoSecs)
-        {
-            String fracStr = zeroPadStr(9, nanoSecs);
-            int lastLoc = fracStr.length();
-            char ch = '0';
-
-            // remove trailing zeros
-            do
-            {
-                --lastLoc;
-                ch = fracStr.charAt(lastLoc);
-            } while ('0' == ch);
-
-            // lastLoc was decremented once too many times
-            ++lastLoc;
-
-            buff.append(".");
-            buff.append(fracStr.substring(0, lastLoc));
-        }
-        return buff.toString();
+        return DurationStrings.nanosToHmsString(mNanoDelta);
     } /* toHmsString */
 
     /*
-    public String toVerboseString()
-    {
-    } /* toVerboseString */
-
-    /**
-     * Produces a string representing a given long value with leading zeros
-     * to a minimum length.
-     *
-     * @param minWidth Minimum number of digits needed in the result.
-     * @param val Value to convert to padded string.
-     *
-     * @return Resulting string with any needed padding.
-     *
+     * @deprecated by DurationStrings.nanosToHmsString(long)
      ***********************************************************************
-     */
-    private static  String zeroPadStr(int minWidth, long val)
+     * /
+    @Deprecated
+    public static String toHmsString(long nanoSecs)
     {
-        String valStr =
-            ((0 > val) ? Long.toString(-val) : Long.toString(val));
-        int padCnt = minWidth - valStr.length();
-        StringBuilder buff = new StringBuilder();
+        //return toHmsString(0, nanoSecs);
+        return DurationStrings.nanosToHmsString(nanoSecs);
+    } /* toHmsString */
 
-        if (0 > val)
-        {
-            --padCnt;
-            buff.append("-");
-        }
-        if (0 < padCnt)
-        {
-            for (int i = 0; i < padCnt; ++i)
-            {
-                buff.append("0");
-            }
-        }
-        buff.append(valStr);
-        return buff.toString();
-    } /* zeroPad */
+    /*
+     * @deprecated by DurationStrings.toHmsString(long,long)
+     ***********************************************************************
+     * /
+    @Deprecated
+    public static String toHmsString(long secs, long nanoSecs)
+    {
+    } /* toHmsString */
 }
