@@ -66,7 +66,8 @@ public class TestSmallIntBitPacking extends TestCase
      * Methods required by parent
      ***********************************************************************
      */
-    public boolean runTests()
+    @Override
+    public boolean runTests() throws Exception
     {
         boolean result = true;
         List<TestDef> tests = getTestDefs();
@@ -105,7 +106,7 @@ public class TestSmallIntBitPacking extends TestCase
             mExpExceptMsg = expExceptMsg;
         } /* TestDef */
 
-        public boolean runTests()
+        public boolean runTests() throws Exception
         {
             boolean result = true;
             startTest(mTestName);
@@ -305,6 +306,7 @@ public class TestSmallIntBitPacking extends TestCase
 
         public void unpackAll(SmallIntUnpacker unpacker, List<Byte> bytes)
         {
+            /*
             System.out.println(
                 "sc.unpack "
                 + Integer.toString(bytes.size())
@@ -312,6 +314,7 @@ public class TestSmallIntBitPacking extends TestCase
                 + Integer.toString(mCurSigBitCnt)
                 + " sig bits."
                 );
+            */
             mUnpacker = unpacker;
             mUnpacker.setValidator(this);
             mUnpacker.addAll(bytes);
@@ -395,10 +398,12 @@ public class TestSmallIntBitPacking extends TestCase
             Arrays.asList(
                 new SimpleTestDef(
                     "Neg Cnt",-1, badIntList,
-                    "Negative significant bit count not allowed"),
+                    "java.lang.IllegalArgumentException: "
+                    + "Negative significant bit count not allowed"),
                 new SimpleTestDef(
                     "Big Cnt", Integer.SIZE, badIntList,
-                    "Significant bit count of 32 exceeds allowed maximum of 31"),
+                    "java.lang.IllegalArgumentException: "
+                    + "Significant bit count of 32 exceeds allowed maximum of 31"),
                 /*
                 new SimpleTestDef(
                     "Bad Int", 1, badIntList, ""),

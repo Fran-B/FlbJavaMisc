@@ -28,6 +28,7 @@ package flb.util;
 
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.TreeMap;
 
 /**
@@ -147,6 +148,8 @@ public class XmlBuilder
         return mIndentMgr.getIndentPfx();
     }
 
+    //private static int mDbgCnt = 2;
+
     /**
      * Appends the start of an element with its attributes.
      *
@@ -163,6 +166,14 @@ public class XmlBuilder
     private void beginElement(
         String name, XmlAttribute... attributes)
     {
+        /*
+        boolean debug = false;
+        if (0 < mDbgCnt)
+        {
+            debug = true;
+            --mDbgCnt;
+            System.out.printf("xml.beginEle(" + name + "): %d\n", mDbgCnt);
+        } //*/
         mContent.append(mIndentMgr.getIndentPfx());
         mContent.append("<");
         mContent.append(name);
@@ -170,8 +181,16 @@ public class XmlBuilder
         {
             for (XmlAttribute thisAtt : attributes)
             {
-                mContent.append(" ");
-                mContent.append(thisAtt.toString());
+                /*
+                if (debug)
+                {
+                    System.out.println("   ...att: " + thisAtt);
+                } //*/
+                if (null != thisAtt)
+                {
+                    mContent.append(" ");
+                    mContent.append(thisAtt.toString());
+                }
             }
         }
     } /* beginElement */
@@ -260,6 +279,101 @@ public class XmlBuilder
     } /* addWholeElement */
 
     /**
+     * Adds an entire element, with given multi-line content and
+     * attributes, to the content.
+     *
+     * @param name String containing the name for the new element.
+     *
+     * @param lines Collection of string instances containing the
+     *      lines of content for the element.
+     *
+     * @param attributes Collection of XmlAttribute instances for the element.
+     *      This may be null when none exist.
+     *
+     ***********************************************************************
+     */
+    public void addWholeElement(
+        String name, Collection<String> lines,
+        Collection<XmlAttribute> attributes)
+    {
+        addWholeElement(name, lines, toAttributeArray(attributes));
+    } /* addWholeElement */
+
+    /**
+     * Adds an entire element, with given multi-line content and
+     * attributes, to the content.
+     *
+     * @param name String containing the name for the new element.
+     *
+     * @param lines Array of string instances containing the lines of
+     *      content for the element.
+     *
+     * @param attributes Collection of XmlAttribute instances for the element.
+     *      This may be null when none exist.
+     *
+     ***********************************************************************
+     */
+    public void addWholeElement(
+        String name, String[] lines, Collection<XmlAttribute> attributes)
+    {
+        addWholeElement(name, lines, toAttributeArray(attributes));
+    } /* addWholeElement */
+
+    /**
+     * Adds an entire element, with given multi-line content and
+     * attributes, to the content.
+     *
+     * @param name String containing the name for the new element.
+     *
+     * @param lines Collection of string instances containing the
+     *      lines of content for the element.
+     *
+     * @param attributes Array of XmlAttribute instances for the element.
+     *      This may be null when none exist.
+     *
+     ***********************************************************************
+     */
+    public void addWholeElement(
+        String name, Collection<String> lines, XmlAttribute... attributes)
+    {
+        beginElement(name, attributes);
+        mContent.append(">\n");
+        mIndentMgr.push();
+        this.append(lines);
+        mIndentMgr.pop();
+        mContent.append("</");
+        mContent.append(name);
+        mContent.append(">\n");
+    } /* addWholeElement */
+
+    /**
+     * Adds an entire element, with given multi-line content and
+     * attributes, to the content.
+     *
+     * @param name String containing the name for the new element.
+     *
+     * @param lines Array of string instances containing the lines of
+     *      content for the element.
+     *
+     * @param attributes Array of XmlAttribute instances for the element.
+     *      This may be null when none exist.
+     *
+     ***********************************************************************
+     */
+    public void addWholeElement(
+        String name, String[] lines, XmlAttribute... attributes)
+    {
+        beginElement(name, attributes);
+        mContent.append(">\n");
+        mIndentMgr.push();
+        this.append(lines);
+        mIndentMgr.pop();
+        mContent.append("</");
+        mContent.append(name);
+        mContent.append(">\n");
+    } /* addWholeElement */
+
+    /**
      * Adds a new "open" element that is awaiting content with a given
      * collection of attributes.
      *
@@ -326,6 +440,24 @@ public class XmlBuilder
      ***********************************************************************
      */
     public void append(Collection<String> strs)
+    {
+        for (String thisStr : strs)
+        {
+            this.append(thisStr);
+            mContent.append("\n");
+        }
+    } /* append */
+
+    /**
+     * Appends each string in the given array to the current content prefixed
+     * by the current indent without modification, except a newline is
+     * appended.
+     *
+     * @param strs Array of strings to append.
+     *
+     ***********************************************************************
+     */
+    public void append(String... strs)
     {
         for (String thisStr : strs)
         {
@@ -437,6 +569,55 @@ public class XmlBuilder
         CHAR_REPLACE_MAP.put('\'', APOSTROPHE_STR);
         CHAR_REPLACE_MAP.put('"', DBL_QUOTE_STR);
     }
+
+    /**
+     * Determines if a given string contains any characters that make it not
+     * XML compatible.
+     *
+     * This is useful where one may not want to make a string XML compatible
+     * but requires that it not contain any incompatible content.  This will
+     * return true if a properly escaped character sequence exsts within
+     * the given content.
+     *
+     * @param str String to be checked.
+     *
+     * @return True if the given string doen not contain any incompatible
+     *      XML characters.
+     *
+     ***********************************************************************
+     */
+    public static boolean isXmlCompatible(String str)
+    {
+        boolean result = true; // until proven otherwise
+        int index = 0;
+
+        for (char ch : str.toCharArray())
+        {
+            if (CHAR_REPLACE_MAP.containsKey(ch))
+            {
+                result = false;
+                if ('&' == ch)
+                {
+                    // check if pre-escaped chars exists
+                    index = str.indexOf(ch, index);
+                    for (String thisRep : CHAR_REPLACE_MAP.values())
+                    {
+                        if (str.startsWith(thisRep, index))
+                        {
+                            result = true;
+                            break;
+                        }
+                    }
+                }
+                if (!result)
+                {
+                    break; // no need to continue
+                }
+            }
+        }
+        return result;
+    } /* isXmlCompatible */
+
     /**
      * Replaces any characters that could interfere with the XML interpreter
      * with their appropriate entity reference.
@@ -466,21 +647,98 @@ public class XmlBuilder
         return result.toString();
     } /* StringmakeXmlCompatible */
 
-    /* *
+    /**
+     * Adds a new attribute to a given list when the attribute value is not
+     * specified as null.
      *
+     * @param attList List of attributes where any new instance should be
+     *      added.
+     *
+     * @param attName Name of attribute to create.
+     * @param intVal Integer value for the attribute.
      *
      ***********************************************************************
-     * /
-    public static boolean isValidNameStart()
+     */
+    public static void addNonNullAttributeVal(
+        List<XmlAttribute>attList, String attName, Integer intVal)
     {
-    } /* isValidNameStart * /
+        if (null != intVal)
+        {
+            attList.add(new XmlAttribute(attName, Integer.toString(intVal)));
+        }
+    } /* addNonNullAttributeVal */
 
-    /* *
+    /**
+     * Adds a new attribute to a given list when the attribute value is not
+     * specified as null.
      *
+     * @param attList List of attributes where any new instance should be
+     *      added.
+     *
+     * @param attName Name of attribute to create.
+     * @param attVal String value for the attribute.
      *
      ***********************************************************************
-     * /
-    public static boolean isValidNameChar()
+     */
+    public static void addNonNullAttributeVal(
+        List<XmlAttribute>attList, String attName, String attVal)
     {
-    } /* isValidNameChar */
+        XmlAttribute att = optionalNonNullAttributeVal(attName, attVal);
+        if (null != att)
+        {
+            attList.add(att);
+        }
+    } /* addNonNullAttributeVal */
+
+    /**
+     * Creates a new attribute when value is not specified as null.
+     *
+     * This is useful when creating elements with a single optional
+     * attribute value.
+     *
+     * @param attName Name of attribute to create.
+     * @param attVal String value for the attribute.
+     *
+     * @return XmlAttribute with the given name and value; null when
+     *      {@code attVal} is null.
+     *
+     * @throws NullPointerException when attName or attVal is null.
+     *
+     ***********************************************************************
+     */
+    public static XmlAttribute optionalNonNullAttributeVal(
+        String attName, String attVal)
+    {
+        XmlAttribute result = null;
+        if (null != attVal)
+        {
+            result = new XmlAttribute(attName, attVal);
+        }
+        return result;
+    } /* optionalNonNullAttVal */
+
+    /**
+     * Creates a new attribute whose value is required to be non-null.
+     *
+     * @param attName Name of attribute to create.
+     * @param attVal String value for the attribute.
+     *
+     * @param valId String identifying the value that is required to not be
+     *      null.
+     *
+     * @return XmlAttribute with the given name and value.
+     * @throws NullPointerException when attName or attVal is null.
+     *
+     ***********************************************************************
+     */
+    public static XmlAttribute requireNonNullAttributeVal(
+        String attName, String attVal, String valId)
+        throws NullPointerException
+    {
+        if (null == attVal)
+        {
+            throw new NullPointerException("'" + valId + "' must not be null.");
+        }
+        return new XmlAttribute(attName, attVal);
+    } /* requireNonNullAttVal */
 }

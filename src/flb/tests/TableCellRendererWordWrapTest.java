@@ -148,7 +148,7 @@ public class TableCellRendererWordWrapTest extends TestCase
      ***********************************************************************
      */
     @Override
-    public boolean runTests()
+    public boolean runTests() throws Exception
     {
         boolean result = true;
 
@@ -166,7 +166,7 @@ public class TableCellRendererWordWrapTest extends TestCase
         return result;
     } /* runTests */
 
-    public boolean runTest(TestDef def)
+    public boolean runTest(TestDef def) throws Exception
     {
         boolean result = true;
 

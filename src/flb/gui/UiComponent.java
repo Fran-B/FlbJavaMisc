@@ -40,6 +40,30 @@ import javax.swing.JOptionPane;
  * interface allows a class that extends {@link Component} to obtain default
  * methods that simplify such interactions in a consistant manner.
  *
+ * <p>
+ *
+ * Implementing this interface requires only one method, {@link getThis} in
+ * order to allow the provided methods a reference to the "parent component"
+ * for the dialogs that they provide.  The easiest implementation is
+ *
+ * "{@code return this;}".  However, if a panel knows its parent "window",
+ * then it would make more sense to return that.
+ *
+ * </p>
+ * <h2>Usage Examples</h2>
+ * <p style="margin-left: 2em;">Some usage examples are:</p>
+ * <ul style="margin-left: 1em;">
+ *   <li>
+ *     {@code class MyApp extends JFrame implements UiComponent<JFrame>}
+ *   </li>
+ *   <li>
+ *     {@code class MyDialog extends JDialog implements UiComponent<JDialog>}
+ *   </li>
+ *   <li>
+ *     {@code class MyPanel extends JPanel implements UiComponent<JPanel>}
+ *   </li>
+ * </ul>
+ *
  * @param <T> Type of {@link Component} implementing this interface.
  *
  ***************************************************************************

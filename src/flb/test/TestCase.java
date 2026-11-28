@@ -188,10 +188,6 @@ public abstract class TestCase
      */
     public TestCase(IndentationMgr indentMgr)
     {
-        /*
-        mIndentMgr = indentMgr;
-        mWriter = new OutputStreamWriter(System.out);
-        */
         this(indentMgr, new OutputStreamWriter(System.out));
     } /* TestCase */
 
@@ -205,10 +201,6 @@ public abstract class TestCase
      */
     public TestCase(IndentationMgr indentMgr, Writer writer)
     {
-        /*
-        mIndentMgr = indentMgr;
-        mWriter = writer;
-        */
         this(indentMgr, writer, false);
     } /* TestCase */
 
@@ -273,9 +265,13 @@ public abstract class TestCase
      *
      * @return True only when all tests pass, false otherwise.
      *
+     * @throws Exception in order to ensure that at least an
+     *      {@link InterruptedException} can be propagated out of a
+     *      test being run in background.
+     *
      ***********************************************************************
      */
-    public abstract boolean runTests();
+    public abstract boolean runTests() throws Exception;
 
     /**
      * Runs a given TestCase and aggregates the results into this TestCase
@@ -286,7 +282,7 @@ public abstract class TestCase
      *
      ***********************************************************************
      */
-    public boolean runTestCase(TestCase theTestCase)
+    public boolean runTestCase(TestCase theTestCase) throws Exception
     {
         boolean result = theTestCase.runTests();
         mTotalCounts.add(theTestCase.mTotalCounts);
@@ -768,6 +764,12 @@ public abstract class TestCase
      * Checks that the given expExceptStr is NULL or empty indicating that
      * no exception was expected.
      *
+     * <p><b>Note</b> that this method reports a failure when the given
+     * string is neither null nor empty.  It is normally called by test
+     * logic where an optional "expected exception string" may be provided
+     * It is meant to report failure when said "expected exception" did not
+     * occur.
+     *
      * @param expExceptStr String containing potentially expected
      *      exception message.
      *
@@ -798,17 +800,21 @@ public abstract class TestCase
      * @param ex Exception that occurred and should be checked.
      *
      * @param expExceptStr String containing potentially expected
-     *      exception message.
+     *      exception message; use null for none expected.
      *
      * @return True if the exception matched what was expected.
+     *
+     * @throws Exception When {@code ex} is {@link InterruptedException} in
+     *      order to ensure that the "interrupt" actually occurs.
      *
      ***********************************************************************
      */
     public boolean assertExcept(
         final Exception ex, final String expExceptStr)
+        throws Exception
     {
         boolean notExpected = (null == expExceptStr) || expExceptStr.isEmpty();
-        String actStr = ex.getLocalizedMessage();
+        String actStr = ex.toString();
         boolean result = (actStr.equals(expExceptStr));
         String msg;
 
@@ -826,6 +832,12 @@ public abstract class TestCase
                 + "', expecting '" + expExceptStr + "'";
         }
         pubAssertResult(result, msg);
+
+        if (ex instanceof InterruptedException)
+        {
+            // Propagate execution interruption after reporting it
+            throw ex;
+        }
         if (!result)
         {
             StackTraceElement[] stkTrace = ex.getStackTrace();

@@ -213,8 +213,8 @@ public class TextBrowserPanel
     } /* getThis */
 
     /**
-     * Sets the override flag for making the "browser controls" visible or
-     * not.
+     * Sets the override flag for making the "browser controls" always
+     * visible versus only for HTML.
      *
      * Normally the "browser controls" are only visible when the original
      * text content is HTML.  However, the browser controls provide the user
@@ -225,9 +225,9 @@ public class TextBrowserPanel
      * <p><b><u>Notes</u>:</b></p>
      * <ul>
      *   <li>
-     *     This only has an effect then called before one of the <b>{@code
+     *     This only has an effect when called before one of the <b>{@code
      *     setContent()}</b> methods is called.  Calling it after that will
-     *     cause the supplied value to not be ignored.
+     *     cause the supplied value to be ignored.
      *   </li>
      *   <li>
      *     Setting this false will not prevent the browser controls from

@@ -126,18 +126,21 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     public final void fireIndexedPropertyChange(
         String propertyName, int index, Object oldValue, Object newValue)
     {
-        this.getPropertyChangeSupport()
-            .fireIndexedPropertyChange(
-                propertyName, index, oldValue, newValue);
-        TreeMap<Integer, Object> propMap =
-            mIndexPropertyMap.get(propertyName);
-
-        if (null == propMap)
+        synchronized(mIndexPropertyMap)
         {
-            propMap = new TreeMap<>();
-            mIndexPropertyMap.put(propertyName, propMap);
+            this.getPropertyChangeSupport()
+                .fireIndexedPropertyChange(
+                    propertyName, index, oldValue, newValue);
+            TreeMap<Integer, Object> propMap =
+                mIndexPropertyMap.get(propertyName);
+
+            if (null == propMap)
+            {
+                propMap = new TreeMap<>();
+                mIndexPropertyMap.put(propertyName, propMap);
+            }
+            propMap.put(index, newValue);
         }
-        propMap.put(index, newValue);
     } /* fireIndexedPropertyChange */
 
     /**
@@ -154,16 +157,18 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
      */
     public int getProgressValue()
     {
-        Integer val =
-            (Integer)this.getPropertyValue(ProgressPropertyNames.progress);
-
-        if (null == val)
+        synchronized(mPropertyMap)
         {
-            val =
-                (Integer)this.getPropertyValue(ProgressPropertyNames.minimum);
-        }
-        return (null == val) ? 0 : val;
+            Integer val =
+                (Integer)this.getPropertyValue(ProgressPropertyNames.progress);
 
+            if (null == val)
+            {
+                val =
+                    (Integer)this.getPropertyValue(ProgressPropertyNames.minimum);
+            }
+            return (null == val) ? 0 : val;
+        }
     } /* getProgressValue */
 
     /**
@@ -215,7 +220,10 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
      */
     public final Object getPropertyValue(String propertyName)
     {
-        return mPropertyMap.get(propertyName);
+        synchronized(mPropertyMap)
+        {
+            return mPropertyMap.get(propertyName);
+        }
     } /* getPropertyValue */
 
     /**
@@ -237,12 +245,17 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     public final Object getPropertyValue(String propertyName, int index)
     {
         Object result = null;
-        TreeMap<Integer, Object> propMap =
-            mIndexPropertyMap.get(propertyName);
 
-        if (null != propMap)
+        // synchronize "get then set"
+        synchronized(mIndexPropertyMap)
         {
-            result = propMap.get(index);
+            TreeMap<Integer, Object> propMap =
+                mIndexPropertyMap.get(propertyName);
+
+            if (null != propMap)
+            {
+                result = propMap.get(index);
+            }
         }
         return result;
     } /* getPropertyValue */
@@ -254,7 +267,8 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     @Override
     public void increaseProgressBy(int amount)
     {
-        if (0 < amount)
+        // conditionally synchronize "get then set"
+        if (0 < amount) synchronized(mPropertyMap)
         {
             this.setProgressValue(this.getProgressValue() + amount);
         }
@@ -273,7 +287,7 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     @Override
     public void incrementProgress()
     {
-        this.setProgressValue(this.getProgressValue() + 1);
+        this.increaseProgressBy(1);
 
     } /* incrementProgressValue */
 
@@ -286,6 +300,18 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     {
         setPropertyValue(ProgressPropertyNames.maximum, maxVal);
     } /* setProgressMax */
+
+    /**
+     * Sets the minimum value progress is based upon.
+     *
+     * @param minVal Minimum value progress is based upon.
+     *
+     ***********************************************************************
+     */
+    public void setProgressMin(int minVal)
+    {
+        setPropertyValue(ProgressPropertyNames.minimum, minVal);
+    } /* setProgressMin */
 
     /**
      * Replacement for the {@link SwingWorker#setProgress} method that
@@ -359,12 +385,20 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
      * When called off the Event Dispatch Thread PropertyChangeListeners are
      * notified asynchronously on the Event Dispatch Thread.
      *
-     * </p><p>
-     *
-     * <b>Note:</b> This is merely a convenience wrapper. All work is
-     * delegated to {@link #firePropertyChange}.
-     *
      * </p>
+     *
+     * <p><b>Notes:</b></p>
+     * <ul>
+     *   <li>
+     *     This is more than just a convenience wrapper in that it also
+     *     stores the given value locally for future use.
+     *   </li>
+     *   <li>
+     *     The actual property change work is delegated to
+     *
+     *     {@link #firePropertyChange}.
+     *   </li>
+     * </ul>
      *
      * @param propertyName The programmatic name of the property to set.
      *
@@ -374,9 +408,13 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
      */
     public final void setPropertyValue(String propertyName, Object newValue)
     {
-        this.firePropertyChange(
-                propertyName, getPropertyValue(propertyName), newValue);
-        mPropertyMap.put(propertyName, newValue);
+        // synchronize "get then set"
+        synchronized(mPropertyMap)
+        {
+            this.firePropertyChange(
+                    propertyName, getPropertyValue(propertyName), newValue);
+            mPropertyMap.put(propertyName, newValue);
+        }
     } /* setPropertyValue */
 
     /**
@@ -393,10 +431,14 @@ public abstract class ProgressWorker<T,V> extends SwingWorker<T,V>
     protected final void setPropertyValue(
         String propertyName, int index, Object newValue)
     {
-        this.fireIndexedPropertyChange(
-                propertyName,
-                index,
-                getPropertyValue(propertyName, index),
-                newValue);
+        // synchronize "get then set"
+        synchronized(mIndexPropertyMap)
+        {
+            this.fireIndexedPropertyChange(
+                    propertyName,
+                    index,
+                    getPropertyValue(propertyName, index),
+                    newValue);
+        }
     } /* setPropertyValue */
 }

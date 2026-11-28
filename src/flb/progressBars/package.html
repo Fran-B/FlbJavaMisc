@@ -30,34 +30,84 @@
       divides the classes into the following:
       <ul>
         <li>
-          <b>Progress Indicator:</b> Combines {@link javax.swing.JProgressBar} and
-          {@link java.beans.PropertyChangeListener}.
+          <b>Progress Indicator:</b> The {@link ProgressIndicator} class
+          combines {@link javax.swing.JProgressBar} and
+
+          {@link java.beans.PropertyChangeListener} with support for dynamic
+          "label" and "note" strings.
         </li>
         <li>
-          <b>String Setter:</b> Provides for specialized setting of strings
-          implemented by <b>Property Indicator</b> instances.
+          <b>String Setters:</b> The {@link ProgressStringSetter} interface
+          implementations provide for the generic setting of "progress
+          strings" implemented by both {@link javax.swing.JProgressBar} and
+          {@link javax.swing.ProgressMonitor} classes.
         </li>
         <li>
-          <b>Progress Worker:</b> Extended {@link javax.swing.SwingWorker}
-          class that allows progress values outside the {@code 0..100} range
-          and simplified support for setting {@link ProgressPropertyNames}.
+          <b>String Generators:</b> The {@link ProgressStringGenerator}
+          interface implementations provide for the generic setting of strings
+          implemented by various progress component classes.
+
+          The {@link AbstractProgressListener} hierarchy of listeners provides
+          setter methods to allow the "label", "note" and/or "progress string"
+          values to automatically be updated whenever a new "progress" value
+          is set.
+
+          A {@link ProgressStringGenConcat} class is also provided that allows
+          for concatenating the output of multiple such "generators" to
+          simplify doing things like setting the "note string" to say
+          something like:
+
+          {@code "xx.x% done; ss.s sec remain"}.
+        </li>
+        <li>
+          <b>Progress Worker:</b> The {@link ProgressWorker} class extends the
+          {@link javax.swing.SwingWorker} class to allow progress values
+          outside the {@code 0..100} range and simplified support for setting
+          properties like those identified by {@link ProgressPropertyNames}.
           Property values outside the {@code 0..100} range are supported by
           calling {@code setProgressValue()} rather than
 
-          {@code setProgress()}.
+          {@link javax.swing.SwingWorker#setProgress}.
         </li>
         <li>
-          <b>Progress Property Names:</b> Enumeration of property names to be
-          handled by {@link java.beans.PropertyChangeListener}
-          implementations.  These are fully supported by the
+          <b>Progress Property Names:</b> The {@link ProgressPropertyNames}
+          enumeration identifies this package's property names to be handled
+          by {@link java.beans.PropertyChangeListener} implementations.  These
+          are fully supported by the
 
           {@link AbstractProgressListener} hierarchy and property access
           methods implemented by the {@link ProgressWorker} class.
         </li>
       </ul>
+      <h3>Table of Contents</h3>
+      <ul style="list-style-type:none">
+        <li><a href="#Overview">Overview</a></li>
+        <li>
+          <a href="#ApplicationImplementationRequirements">Application Implementation Requirements</a>
+        </li>
+        <li><a href="#UsageExample">Usage Example</a>
+          <ul>
+            <li><a href="#SwingWorker_imp">SwingWorker Implementation</a></li>
+            <li><a href="#ProgressWorker_imp">ProgressWorker Implementation</a></li>
+            <li><a href="#ProgressIndicator_imp">ProgressIndicator Implementation</a></li>
+            <li><a href="#OtherImprovements_imp">Other Improvements</a></li>
+            <li><a href="#UpdatedExample_imp">Updated Example</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#ProgressConsiderations">Progress Considerations</a>
+          <ul>
+            <li><a href="#ProgressWorkerInitialization">ProgressWorker Initialization</a></li>
+            <li><a href="#SwingWorkerInitialization">SwingWorker Initialization</a></li>
+          </ul>
+        </li>
+        <li><a href="#AllClasses">All Classes and Interfaces</a></li>
+        <li><a href="#"></a></li>
+        <li><a href="#"></a></li>
+      </ul>
     </div>
 
-    <h2>Application Implementation Requirements</h2>
+    <h2><a id="ApplicationImplementationRequirements">Application Implementation Requirements</a></h2>
     <div style="margin-left: +2em;">
       <p>
         When an application accepts a user request to perform a quick action,
@@ -147,7 +197,7 @@
       </div>
     </div>
 
-    <h2>Usage Example</h2>
+    <h2><a id="#UsageExample">Usage Example</a></h2>
     <div style="margin-left: +2em;">
 
       Similar to an example provided by the {@link javax.swing.SwingWorker}
@@ -472,5 +522,60 @@
 }</pre>
       </div>
     </div>
+    <h2><a id="ProgressConsiderations">Progress Reporting Considerations</a></h2>
+    <div style="margin-left: +2em;">
+      <p>
+        There are a variety of string setter and/or generator algorithms most
+        of which only require the current set of min, max and progress
+        values. However, those that attempt to predict "time remaining" need
+        some mechanism to at least determine when "progress" begins.  That is
+        because the "generator" will likely be created some time before the
+        worker thread is starts execution.
+      </p>
+      <p>
+        There are also instances where the min and/or max progress values are
+        not known to the logic where the "progress-bar component" is
+        created. The only solution in this case is to use the default of
+        {@code 0..100} and then set them correctly before progress begins.
+      </p>
+      <p>
+        The simplest way to solve these is to set all three values within the
+        initialization logic of the "worker" thread.  The minimum and maximum
+        could either be set directly into the "progress-bar component", when
+        it is known, or via property change. Setting the "progress" to the
+        minimum value should always be the third step as an indicator of
+        when exectuion begins.
+
+        With some form of {@link AbstractProgressListener} the updates can be
+        easily supported from within either a generic
+
+        {@link javax.swing.SwingWorker} implementation, or a
+
+        {@link ProgressWorker} implementation as shown in the following
+        sections.
+      </p>
+
+      <h3><a id="ProgressWorkerInitialization">ProgressWorker Initialization</a></h3>
+      <div style="margin-left: +2em;">
+        <pre style="margin-left: +2em; border-style: solid; border-radius: 0.5em; width: 90%;"
+             >{@code     setProgressMax(maxProgVal);
+    setProgressMin(minProgVal);
+    setProgressValue(minProgVal);
+}</pre>
+      </div>
+
+      <h3><a id="SwingWorkerInitialization">SwingWorker Initialization</a></h3>
+      <div style="margin-left: +2em;">
+        Here one must keep in mind that progress values, and therefore both
+        min and max, must be in the {@code 0..100} range.
+
+        <pre style="margin-left: +2em; border-style: solid; border-radius: 0.5em; width: 90%;"
+             >{@code     firePropertyChange(ProgressPropertyNames.maximum.name(), null, maxProgVal);
+    firePropertyChange(ProgressPropertyNames.minimum.name(), null, minProgVal);
+    setProgress(minProgVal);
+}</pre>
+      </div>
+    </div>
+    <h2><a id="AllClasses">All Classes and Interfaces</a></h2>
   </body>
 </html>

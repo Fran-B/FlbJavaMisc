@@ -174,8 +174,8 @@ public class LinearCongruentialGen
      * @param p2 Second equation parameter.  Recommended to be an odd number.
      * @param rng Range parameter used in the equation.
      * @param x0 Initial value to use for X in the equation.
-     * @param offset Values added to the LCG result by the next operation.
-     *      This is the only parameter tha is allowed to be negative.
+     * @param offset Value added to the LCG result by the {@link next} method.
+     *      This is the only parameter that is allowed to be negative.
      *
      * @throws IllegalArgumentException when inappropriate negative values
      *      are provided.
@@ -196,7 +196,8 @@ public class LinearCongruentialGen
 
         if (0 >= mP1)
         {
-            throw new IllegalArgumentException("LCG P1 cannot be negative.");
+            throw new IllegalArgumentException(
+                "LCG P1 must be greater than zero.");
         }
         if (0 > mP2)
         {
@@ -204,9 +205,10 @@ public class LinearCongruentialGen
         }
         if (0 >= mRng)
         {
-            throw new IllegalArgumentException("LCG Range cannot be negative.");
+            throw new IllegalArgumentException(
+                "LCG Range must be greated than zero.");
         }
-        if (0 >= mX)
+        if (0 > mX)
         {
             throw new IllegalArgumentException("LCG X0 cannot be negative.");
         }

@@ -35,7 +35,7 @@ import flb.util.ParamChecks;
  * increments reported.
  *
  * This class is useful where one wishes to take a variable number of
- * porential progress increments and reduce them to a fixed number of
+ * potential progress increments and reduce them to a fixed number of
  * increments.
  *
  * <p>

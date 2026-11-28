@@ -64,7 +64,8 @@ public class TestCharHisto extends TestCase
      * Methods required by parent
      ***********************************************************************
      */
-    public boolean runTests()
+    @Override
+    public boolean runTests() throws Exception
     {
         boolean result = true;
         List<TestDef> tests = getTestDefs();
@@ -107,7 +108,7 @@ public class TestCharHisto extends TestCase
             mExpRevOrder = expRevOrd;
             mExpIncCnts = expIncCnts;
         }
-        public boolean runTest()
+        public boolean runTest() throws Exception
         {
             boolean result = true;
             startTest(mTestStr);

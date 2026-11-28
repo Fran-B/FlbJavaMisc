@@ -82,25 +82,22 @@ public class SimplePlainTextDocFormatterTest extends TestCase
      * Method(s) required by parent
      ***********************************************************************
      */
-    public boolean runTests()
+    @Override
+    public boolean runTests() throws Exception
     {
         boolean result = true;
 
         startTest("SimplePlainTextDocFormatterTest");
 
         for (SptDocFormatterTestCase thisTest : getTestCases())
+        try
         {
-            startTest("Test-Case " + Integer.toString(mCaseNum++));
+            startTest("Test-Case " + Integer.toString(mCaseNum));
             try
             {
                 SimplePlainTextDocFormatter formatter =
                     new SimplePlainTextDocFormatter();
-                /*
-                  public final String mContentStr;
-                  public final List<FormattedDocPage> mPages;
-                  public final int mDocWidth;
-                  public final int mDocPageHeight;
-                 */
+
                 formatter.addContent(thisTest.mContentStr);
                 formatter.endPage();
                 List<FormattedDocPage> pages =
@@ -180,10 +177,16 @@ public class SimplePlainTextDocFormatterTest extends TestCase
             {
                 result &= assertExcept(ex, thisTest.mExceptMsg);
             }
+            finally
+            {
+                endTest();
+                mCaseNum++;
+            }
+        }
+        finally
+        {
             endTest();
         }
-
-        endTest();
         return result;
     } /* runTests */
 
@@ -232,10 +235,7 @@ public class SimplePlainTextDocFormatterTest extends TestCase
             mExceptMsg = "";
             mPages = new LinkedList<>();
             mPages.add(new FormattedDocPage(docDims.getHeight()));
-            if (!content.isEmpty())
-            {
-                mPages.get(0).add(content);
-            }
+            mPages.get(0).add(content);
         } /* SptDocFormatterTestCase */
 
         public SptDocFormatterTestCase(

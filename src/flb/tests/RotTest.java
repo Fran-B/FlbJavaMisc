@@ -84,7 +84,8 @@ public class RotTest extends TestCase
      * Method(s) required by parent
      ***********************************************************************
      */
-    public boolean runTests()
+    @Override
+    public boolean runTests() throws Exception
     {
         boolean result = true;
         List<Byte> input_1 =
@@ -498,23 +499,27 @@ public class RotTest extends TestCase
         Arrays.asList(
             new ByteRotExceptionTestCaseDef(
                 Byte.valueOf((byte)0x78), -1, true,
-                "Bit-rotation count (-1) must be greater than zero and less than 8."
+                "java.lang.IllegalArgumentException: "
+                + "Bit-rotation count (-1) must be greater than zero and less than 8."
                 ),
             new ByteRotExceptionTestCaseDef(
                 Byte.valueOf((byte)0x87), 0, true,
-                "Bit-rotation count (0) must be greater than zero and less than 8."
+                "java.lang.IllegalArgumentException: "
+                + "Bit-rotation count (0) must be greater than zero and less than 8."
                 ),
             new ByteRotExceptionTestCaseDef(
                 Byte.valueOf((byte)0xA8), 8, false,
-                "Bit-rotation count (8) must be less than 8."
+                "java.lang.IllegalArgumentException: "
+                + "Bit-rotation count (8) must be less than 8."
                 ),
             new ByteRotExceptionTestCaseDef(
                 Byte.valueOf((byte)0x7A), 9, false,
-                "Bit-rotation count (9) must be less than 8."
+                "java.lang.IllegalArgumentException: "
+                + "Bit-rotation count (9) must be less than 8."
                 )
             );
 
-    private boolean execByteRotTestCases()
+    private boolean execByteRotTestCases() throws Exception
     {
         boolean result = true;
         startTest("BitRotByteSuite");
@@ -548,6 +553,7 @@ public class RotTest extends TestCase
     } /* execByteRotTestCases */
 
     private boolean execByteRotTestCase(ByteRotTestCaseDef testCase)
+        throws Exception
     {
         boolean result = true;
         byte thisVal = testCase.mByteValList.get(0);

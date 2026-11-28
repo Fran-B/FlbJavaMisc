@@ -63,7 +63,8 @@ public class TestReorder extends TestCase
      * Methods required by parent
      ***********************************************************************
      */
-    public boolean runTests()
+    @Override
+    public boolean runTests() throws Exception
     {
         boolean result = true;
         List<TestDef> tests = getTestDefs();
@@ -94,7 +95,7 @@ public class TestReorder extends TestCase
             mExpExcept = expExcept;
         }
         public abstract boolean execTestCase() throws Exception;
-        public boolean runTest()
+        public boolean runTest() throws Exception
         {
             boolean result = false;
             startTest(mTestName);

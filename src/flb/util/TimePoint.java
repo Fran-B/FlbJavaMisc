@@ -119,12 +119,12 @@ public class TimePoint
      *
      * @return String containing this value in HMS format.
      *
-     * @see DeltaNanoSecs#toHmsString(long) DeltaNanoSecs.toHmsString(long) for details
+     * @see DurationStrings#toHmsString(long) DurationStrings.toHmsString(long) for details
      *
      ***********************************************************************
      */
     public String toHmsString()
     {
-        return DeltaNanoSecs.toHmsString(mNanoSecVal);
+        return DurationStrings.nanosToHmsString(mNanoSecVal);
     } /* toString */
 }

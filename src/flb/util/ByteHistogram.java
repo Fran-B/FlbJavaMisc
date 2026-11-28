@@ -53,9 +53,9 @@ public class ByteHistogram
     } /* ByteHistogram */
 
     /**
-     * Constructor for class ByteHistogram
+     * Constructor for class ByteHistogram from {@link Collection}
      *
-     * Creates a histogram for the content of a given string.
+     * Creates a histogram for the content of a given {@link Collection}.
      *
      * @param bytes {@link Collection} of Byte instances to be counted.
      *
@@ -70,7 +70,7 @@ public class ByteHistogram
      * Obtains the currently collected count for a given byte.
      *
      * @param b Byte whose count is desired.
-     * @return The currently collected count for th given byte.
+     * @return The currently collected count for the given byte.
      *
      ***********************************************************************
      */
@@ -148,7 +148,7 @@ public class ByteHistogram
 
     /**
      * Updates the collected counts according to byte occurrances in
-     * a given string.
+     * a given {@link Collection}.
      *
      * @param bytes {@link Collection} of Byte instances to be counted.
      *

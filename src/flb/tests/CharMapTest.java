@@ -176,7 +176,7 @@ public class CharMapTest extends TestCase
                 + ex.getLocalizedMessage());
         }
         endTest();
-        System.out.println("*** TC done " + (result ? 'P' : 'F') + " ***");
+        //System.out.println("*** TC done " + (result ? 'P' : 'F') + " ***");
         return result;
 
     } /* execTestCase */

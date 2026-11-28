@@ -101,8 +101,19 @@ import flb.util.TimePoint;
  */
 public class LzwStatsCollector extends TestCase
 {
+    private static class SourceInfo
+    {
+        public final File mSource;
+        public final boolean mAssumeBinary;
+        public SourceInfo(File src, boolean assumeBin)
+        {
+            mSource = Objects.requireNonNull(src, "'source' must not be null");
+            mAssumeBinary = assumeBin;
+        }
+    };
+
     private final List<String> mStringList = new LinkedList<>();
-    private final List<File> mSourceList = new LinkedList<>();
+    private final List<SourceInfo> mSourceList = new LinkedList<>();
 
     private final List<LzwStatsInfo> mStatsList = new LinkedList<>();
 
@@ -146,7 +157,7 @@ public class LzwStatsCollector extends TestCase
      ***********************************************************************
      */
     @Override
-    public boolean runTests()
+    public boolean runTests() throws Exception
     {
         startTest("LZW-Stats");
         if (mSourceList.isEmpty() && mStringList.isEmpty())
@@ -175,7 +186,7 @@ public class LzwStatsCollector extends TestCase
                 processString(thisStr);
                 endTest();
             }
-            for (File thisSrc : mSourceList)
+            for (SourceInfo thisSrc : mSourceList)
             {
                 publishStats(thisSrc);
             }
@@ -207,15 +218,17 @@ public class LzwStatsCollector extends TestCase
      * @param src {@link File} identifying file or directory to use as
      *      source of information to process.
      *
+     * @param assumeBin Set true to assume file has binary content rather
+     *      than checking for text extension.
+     *
      * @throws NullPointerException When src is null.
      *
      ***********************************************************************
      */
-    public void addTestSource(File src)
+    public void addTestSource(File src, boolean assumeBin)
         throws NullPointerException
     {
-        Objects.requireNonNull(src);
-        mSourceList.add(src);
+        mSourceList.add(new SourceInfo(src, assumeBin));
     }
 
     /**
@@ -226,41 +239,42 @@ public class LzwStatsCollector extends TestCase
      *
      ***********************************************************************
      */
-    public void publishStats(File source)
+    public void publishStats(SourceInfo source) throws Exception
     {
-        if (source.isDirectory())
+        File srcFile = source.mSource;
+        if (srcFile.isDirectory())
         {
-            System.out.println("Dir:  " + source.getName());
-            startDir(source);
-            for (File thisFile : source.listFiles())
+            //System.out.println("Dir:  " + srcFile.getName());
+            startDir(srcFile);
+            for (File thisFile : srcFile.listFiles())
             {
-                publishStats(thisFile);
+                publishStats(new SourceInfo(thisFile, source.mAssumeBinary));
             }
             endDir();
         }
         else
         {
-            System.out.println(" File: " + source.getName());
-            startFile(source);
-            processFile(source);
+            System.out.println(" File: " + srcFile.getName());
+            startFile(srcFile, source.mAssumeBinary);
+            processFile(srcFile, source.mAssumeBinary);
             endFile();
         }
 
     } /* publishStats */
 
-    protected void processFile(File src)
+    protected void processFile(File src, boolean assumeBin) throws Exception
     {
-        if (isTextFileName(src.getName()))
-        {
-            processTextFile(src);
-        }
-        else
+        if (assumeBin || !isTextFileName(src.getName()))
         {
             processBinFile(src);
         }
+        else
+        {
+            processTextFile(src);
+        }
     }
 
-    protected void processTextFile(File src)
+    protected void processTextFile(File src) throws Exception
     {
         announce("Text-File");
         pushIndent();
@@ -277,7 +291,7 @@ public class LzwStatsCollector extends TestCase
         popIndent();
     }
 
-    protected void processBinFile(File src)
+    protected void processBinFile(File src) throws Exception
     {
         announce("Bin-File");
         pushIndent();
@@ -515,9 +529,9 @@ public class LzwStatsCollector extends TestCase
         popIndent();
     }
 
-    protected void startFile(File src)
+    protected void startFile(File src, boolean isBin)
     {
-        announce("File " + src.toString());
+        announce((isBin ? "bin-" : "") + "File " + src.toString());
         pushIndent();
     }
     protected void endFile()
