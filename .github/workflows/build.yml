@@ -173,7 +173,7 @@ jobs:
     needs: [env_setup]
     environment:
       name: github-pages
-      #url: ${{ steps.deploy-pages.outputs.page_url }}
+      url: ${{ steps.deploy-pages.outputs.page_url }}
     outputs:
       DOC_ARTIFACT: ${{ steps.archive-doc.outputs.artifact-id }}
       #PAGES_ARTIFACT: ${{ steps.archive-pages.outputs.artifact-id }}
