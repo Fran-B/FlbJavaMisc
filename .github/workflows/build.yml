@@ -224,7 +224,7 @@ jobs:
         # Upload entire directory
         path: ${{ env.GEN_DOC_DIR }}
     - name: Deploy to GitHub Pages
-      id: deployment
+      id: deploy-pages
       # see https://github.com/actions/deploy-pages/tags
       uses: actions/deploy-pages@v5
 
