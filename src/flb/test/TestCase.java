@@ -280,6 +280,8 @@ public abstract class TestCase
      * @param theTestCase TestCase to be run.
      * @return The result of {@link #runTests() theTestCase.runTests()}
      *
+     * @throws Exception when {@link runTests} does.
+     *
      ***********************************************************************
      */
     public boolean runTestCase(TestCase theTestCase) throws Exception

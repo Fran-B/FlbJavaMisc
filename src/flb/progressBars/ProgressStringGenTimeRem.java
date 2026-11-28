@@ -115,7 +115,7 @@ public abstract class ProgressStringGenTimeRem
     public ProgressStringGenTimeRem(boolean useHms)
     {
         this(useHms, DEFAULT_SUFFIX);
-    } /* ProgressStringGenTimeRem *
+    } /* ProgressStringGenTimeRem */
 
     /**
      * Constructor for class ProgressStringGenTimeRem
@@ -132,7 +132,7 @@ public abstract class ProgressStringGenTimeRem
         mUseHms = useHms;
         mSuffix = (null == suffix) ? "" : suffix;
 
-    } /* ProgressStringGenTimeRem *
+    } /* ProgressStringGenTimeRem */
 
     /**
      * Constructor for class ProgressStringGenTimeRem
@@ -216,6 +216,8 @@ public abstract class ProgressStringGenTimeRem
      * {@code secsRem} value is negative.
      *
      * @param secsRem Number of remaining seconds to convert to a string.
+     *
+     * @return String containing the properly formatted remaining seconds.
      *
      ***********************************************************************
      */
