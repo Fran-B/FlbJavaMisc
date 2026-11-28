@@ -175,9 +175,9 @@ jobs:
       DOC_ARTIFACT: ${{ steps.archive-doc.outputs.artifact-id }}
       PAGES_ARTIFACT: ${{ steps.archive-pages.outputs.artifact-id }}
     env:
-      DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
       name: github-pages
       #url: ${{ steps.deploy-pages.outputs.page_url }}
+      DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository code
@@ -224,7 +224,7 @@ jobs:
         # Upload entire directory
         path: ${{ env.GEN_DOC_DIR }}
     - name: Deploy to GitHub Pages
-      id: deploy-pages
+      id: deployment
       # see https://github.com/actions/deploy-pages/tags
       uses: actions/deploy-pages@v5
 
