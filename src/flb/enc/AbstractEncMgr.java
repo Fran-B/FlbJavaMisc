@@ -42,7 +42,7 @@ import flb.progressBars.ProgressIncrementer;
 import flb.progressBars.ProgressPropertyNames;
 import flb.progressBars.ProgressStringGenerator;
 import flb.progressBars.ProgressStringGenConcat;
-import flb.progressBars.ProgressStringGenAveTimeRem;
+import flb.progressBars.ProgressStringGenTimeRemConstProg;
 import flb.progressBars.ProgressWorker;
 import flb.util.Reporter;
 
@@ -209,12 +209,12 @@ import flb.util.Reporter;
  * <div style="margin-left: +2em;">
  *   <p>
  *
- * A pair of property values are provided to control progress information
+ * A number of property values are provided to control progress information
  * displayed during background processing. The implementation of this
  * abstraction is given full control over how these are used. It is entirely
  * possible to use different settings for encryption versus decryption.
- * However, it is more likely a "preference" that would be set only once;
- * likely during construction or shortly thereafter. These are:
+ * However, it is more likely that such "preferences" would be set only
+ * once; likely during construction or shortly thereafter. These are:
  *
  *   </p>
  *   <ul>
@@ -226,6 +226,10 @@ import flb.util.Reporter;
  *       {@link mNoteTimeRem} controls if a "time remaining" value is shown
  *       to the user.
  *     </li>
+ *     <li>
+ *       {@link mProgTimeAveLimit} controls the progress event limit used
+ *       when "time remaining" is enabled.
+ *     </li>
  *   </ul>
  * </div>
  * </div>
@@ -233,6 +237,11 @@ import flb.util.Reporter;
  */
 public abstract class AbstractEncMgr
 {
+    /**
+     * Default value for limiting "time-remaining" progress event averaging
+     * is {@value}.
+     */
+    public static final int DEFAULT_PROG_TIME_REM_AVE_LIMIT = 8;
     /**
      * Implementation identifier.
      */
@@ -243,15 +252,29 @@ public abstract class AbstractEncMgr
     protected int mFileImplementationID;
     /**
      * Provides ability to set the Percent-Done as a note. Value must be
-     * 0..2 representing the number of decimal places to display.  Default
-     * is -1 to not include Percent-Done in the note.
+     * 0..2 representing the number of decimal places to display; other
+     * values cause this to not be shown.
+     *
+     * <br/>Default is to not include Percent-Done in the note.
      */
     protected int mPercentDoneDisplay = -1;
     /**
      * Provides ability to set the Time-Remaining as a note. This will be
      * included after Percent-Done when both are enabled.
+     *
+     * <br/>Default is to not include Time-Remaining in the note.
+     *
+     * @see mProgTimeAveLimit
      */
     protected boolean mNoteTimeRem = false;
+
+    /**
+     * Value for limiting "time-remaining" progress event averaging when it
+     * is enabled.  See {@link DEFAULT_PROG_TIME_REM_AVE_LIMIT} for default.
+     *
+     * @see ProgressStringGenTimeRemConstProg
+     */
+    protected int mProgTimeAveLimit = DEFAULT_PROG_TIME_REM_AVE_LIMIT;
 
     /**
      * Constructor for class AbstractEncMgr
@@ -492,7 +515,7 @@ public abstract class AbstractEncMgr
     /**
      * Sets the {@link ProgressStringGenerator} that the given "progress
      * listener" should use for generating the "note" string.
-     * 
+     *
      * This is done based on the value of the {@link mPercentDoneDisplay}
      * and {@link mNoteTimeRem} member properties.
      *
@@ -534,7 +557,8 @@ public abstract class AbstractEncMgr
         }
         if (mNoteTimeRem)
         {
-            generators[1] = new ProgressStringGenAveTimeRem();
+            generators[1] =
+                new ProgressStringGenTimeRemConstProg(mProgTimeAveLimit);
         }
         else
         {

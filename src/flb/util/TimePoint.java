@@ -115,11 +115,11 @@ public class TimePoint
     } /* toString */
 
     /**
-     * Obtains this value in string form formatted as HH:MM:SS.s
+     * Obtains this value in string form formatted as HH:MM:SS.s<br/>
+     *
+     * See {@link DurationStrings#nanosToHmsString} for details
      *
      * @return String containing this value in HMS format.
-     *
-     * @see DurationStrings#toHmsString(long) DurationStrings.toHmsString(long) for details
      *
      ***********************************************************************
      */

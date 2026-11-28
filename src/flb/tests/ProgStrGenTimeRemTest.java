@@ -102,7 +102,7 @@ public class ProgStrGenTimeRemTest extends TestCase
      * Method that replaces {@link runTests} since that method now spawns a
      * thread that calls this method in order to allow a
      *
-     * {@link ProgreeeMonitor} to show progress.
+     * {@link ProgressMonitor} to show progress.
      *
      * @throws Exception When interrupted.
      *
