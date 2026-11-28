@@ -185,6 +185,9 @@ jobs:
     - id: setup
       uses: ./.github/actions/java_setup_action
 
+    - run: |
+        echo "gp='$github-pages'"
+        echo "dn='$DOC_NAME'"
     - name: check pwd
       run: pwd
     - name: check content
