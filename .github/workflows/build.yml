@@ -231,6 +231,8 @@ jobs:
   deploy_release:
     needs: [build, doc, env_setup]
     #needs: [env_setup]
+    permissions:
+      contents: write
     env:
       TAG_FOUND: ${{ needs.env_setup.outputs.TAG_FOUND }}
       RELEASE_TAG: ${{ needs.env_setup.outputs.RELEASE_TAG }}
