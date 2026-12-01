@@ -2,15 +2,14 @@
 
 This is a collection/library of Java classes and such created to support application development.
 
-This includes custom encryption tools, a custom LZW compression implementation, additional java.util.function definitions and more.
+This includes custom encryption tools, a custom LZW compression implementation, progress bar support improvements, additional java.util.function definitions, some useful GUI components and more.
 
-It is planned to be published under an opensource license, but that has yet to be established.
-
-It will be considered private until that has been accomplished.
+It is being published under an open-source license to make it free to use.
 
 ----------------------------------------------------------------
 
 # Manual build process: (bash syntax)
+    Note that the release JAR file will run as the "test" application.
 
 ## Compile:
     `javac -d obj -Xlint:unchecked  -classpath obj  -sourcepath ../shared\;. src/*/*/*.java src/*/*/*/*.java`
