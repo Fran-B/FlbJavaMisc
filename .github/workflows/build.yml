@@ -290,7 +290,7 @@ jobs:
         GH_REPO: ${{ github.repository }}
         TAG: preview-${{ github.run_number }}
       run: |
-        gh release create "$TAG" release-assets/* \
+        gh release create "$RELEASE_TAG" release-assets/* \
           --target "$GITHUB_SHA" \
           --title "Preview ${{ github.run_number }}" \
           --notes "Built by workflow run ${{ github.run_id }}" \
