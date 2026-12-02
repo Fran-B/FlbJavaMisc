@@ -26,11 +26,11 @@ Note that the release JAR file will run as the "test" application.
 ## Create JavaDoc documentation:
     javadoc -quiet -tag todo -Xmaxwarns 6000 -d 'DOX' -overview local_tools/overview.html -sourcepath './src' -subpackages flb &>jd.log
 
-   Note that tag "todo" is a custom tag that requires a custom implementation.
-   If you have an implementation called say "ToDoTaglet" in a "jdoc.jar" file
-   then you can add the options:
+  Note that tag "todo" is a custom tag that requires a custom implementation.
+  If you have an implementation called say "ToDoTaglet" in a "jdoc.jar" file
+  then you can add the options:
 
-       -taglet ToDoTaglet -tagletpath jdoc.jar
+      -taglet ToDoTaglet -tagletpath jdoc.jar
 
-   after the "-quiet" option to access that implementation.
+  after the "-quiet" option to access that implementation.
 
