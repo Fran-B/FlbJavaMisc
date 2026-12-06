@@ -127,6 +127,7 @@ jobs:
     needs: [env_setup]
     outputs:
       JAR_ARTIFACT: ${{ steps.archive-jar.outputs.artifact-id }}
+      LICENSE_ARTIFACT: ${{ steps.archive-license.outputs.artifact-id }}
     env:
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
     runs-on: ubuntu-latest
@@ -167,6 +168,17 @@ jobs:
         if-no-files-found: error
         compression-level: 0
         overwrite: false
+        archive: false
+    - name: archive license
+      id: archive-license
+      # see https://github.com/actions/upload-artifact/tags
+      uses: actions/upload-artifact@v7
+      with:
+        name: LICENSE.txt
+        path: LICENSE.txt
+        if-no-files-found: error
+        compression-level: 0
+        overwrite: true
         archive: false
 
   doc:
@@ -240,6 +252,7 @@ jobs:
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
       DOC_ARTIFACT: ${{ needs.doc.outputs.DOC_ARTIFACT }}
       JAR_ARTIFACT: ${{ needs.build.outputs.JAR_ARTIFACT }}
+      LICENSE_ARTIFACT: ${{ needs.build.outputs.LICENSE_ARTIFACT }}
       #name: github-pages
       #github-pages: ${{ needs.doc.outputs.PAGES_ARTIFACT }}
       #url: ${{ steps.deploy-pages.outputs.page_url }}
@@ -274,6 +287,15 @@ jobs:
         pattern: ${{ env.JAR_NAME }}
         path: release-assets
         merge-multiple: false
+
+    - name: Get license
+      # see https://github.com/actions/download-artifact/tags
+      uses: actions/download-artifact@v8
+      with:
+        pattern: LICENSE.txt
+        path: release-assets
+        merge-multiple: false
+        skip-decompress: false
 
     - name: Get doc
       # see https://github.com/actions/download-artifact/tags
