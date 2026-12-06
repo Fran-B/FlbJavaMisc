@@ -130,6 +130,7 @@ jobs:
       LICENSE_ARTIFACT: ${{ steps.archive-license.outputs.artifact-id }}
     env:
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
+      README_FILE: 'ReadMe.txt'
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository code
@@ -180,6 +181,14 @@ jobs:
         compression-level: 0
         overwrite: true
         archive: false
+
+    - run: |
+        echo "make ReadMe file"
+        echo "Release of Java Miscellaneous object library." >${{ README_FILE }}
+        echo "jver=$(javac --version)"
+        echo "  Built using ${jver}" >>${{ README_FILE }}
+      env:
+        README_FILE: 'ReadMe.txt'
 
   doc:
     needs: [env_setup]
