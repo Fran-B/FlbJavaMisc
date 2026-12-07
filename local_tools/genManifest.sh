@@ -44,6 +44,6 @@ echo "Compiler-Version: $(javac --version)"
 
 echo "REPO-URL: $(git remote get-url origin)"
 echo "REPO-BRANCH: $(git branch --show-current)"
-echo "REPO-REV: $(git show --pretty=format:%H)"
+echo "REPO-REV: $(git show -s --pretty=format:%H)"
 
 exit $STS
