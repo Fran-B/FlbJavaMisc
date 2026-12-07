@@ -50,6 +50,7 @@ jobs:
     outputs:
       TAG_FOUND: ${{ steps.check-git-tag.outputs.TAG_FOUND }}
       RELEASE_TAG: ${{ steps.check-git-tag.outputs.RELEASE_TAG }}
+      VERSION_PFX: ${{ steps.check-git-tag.outputs.VERSION_PFX }}
       JAR_NAME: ${{ steps.create-names.outputs.JAR_NAME }}
       DOC_NAME: ${{ steps.create-names.outputs.DOC_NAME }}
 
@@ -78,10 +79,14 @@ jobs:
       id: check-git-tag
       run: |
         if ${{ inputs.build_type == 'release' }}; then
-          TAG_ID=v${{ inputs.version }}
+          #TAG_ID=v${{ inputs.version }}
+          VER_PFX='v'
         else
-          TAG_ID=t${{ inputs.version }}
+          #TAG_ID=t${{ inputs.version }}
+          VER_PFX='t'
         fi
+        TAG_ID=${{ VER_PFX }}${{ inputs.version }}
+        echo "VERSION_PFX=$VER_PFX" >> $GITHUB_OUTPUT
         echo "RELEASE_TAG=$TAG_ID" >> $GITHUB_OUTPUT
         echo "Checking tag $TAG_ID"
         echo "     tag id =$TAG_ID"
@@ -128,9 +133,12 @@ jobs:
     outputs:
       JAR_ARTIFACT: ${{ steps.archive-jar.outputs.artifact-id }}
       LICENSE_ARTIFACT: ${{ steps.archive-license.outputs.artifact-id }}
+      README_ARTIFACT: ${{ steps.archive-readme.outputs.artifact-id }}
     env:
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
       README_FILE: 'ReadMe.txt'
+      VERSION: ${{ inputs.version }}
+      MANIFEST_FILE: 'Manifest.txt'
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository code
@@ -144,21 +152,18 @@ jobs:
         echo "Version: $VERSION"
       env:
         BUILD_TYPE: ${{ inputs.build_type }}
-        VERSION: ${{ inputs.version }}
     - name: create/clean obj
       uses: ./.github/actions/make_clean_dir_action
       with:
         dir_name: ${{ env.GEN_CODE_DIR }}
-    #- name: create obj
-    #  run: mkdir -p ./obj
-    #- name: clean obj
-    #  run: rm -rf ./obj/*
     - name: check java
       run: javac --version
     - name: compile
       run: javac -d obj -Xlint:unchecked  -classpath obj  -sourcepath ../shared\;. src/*/*/*.java src/*/*/*/*.java
+    - name: gen manifest
+      run: ./local_tools/genManifest.sh $VERSION>$MANIFEST_FILE
     - name: make jar
-      run: jar -cfe $JAR_NAME flb.tests.TestDialogs -C obj .
+      run: jar -cfem $JAR_NAME flb.tests.TestDialogs $MANIFEST_FILE -C obj .
     - name: archive jar
       id: archive-jar
       # see https://github.com/actions/upload-artifact/tags
@@ -182,13 +187,19 @@ jobs:
         overwrite: true
         archive: false
 
-    - run: |
-        echo "make ReadMe file"
-        echo "Release of Java Miscellaneous object library." >${{ README_FILE }}
-        echo "jver=$(javac --version)"
-        echo "  Built using ${jver}" >>${{ README_FILE }}
-      env:
-        README_FILE: 'ReadMe.txt'
+    - name: make readme
+      run: ./local_tools/genReadmeText.sh $VERSION >$README_FILE
+    - name: archive readme
+      id: archive-readme
+      # see https://github.com/actions/upload-artifact/tags
+      uses: actions/upload-artifact@v7
+      with:
+        name: $README_FILE
+        path: $README_FILE
+        if-no-files-found: error
+        compression-level: 0
+        overwrite: true
+        archive: false
 
   doc:
     needs: [env_setup]
@@ -200,6 +211,8 @@ jobs:
       #PAGES_ARTIFACT: ${{ steps.archive-pages.outputs.artifact-id }}
     env:
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
+      VER_NUM: ${{ inputs.version }}
+      VER_PFX: ${{ needs.env_setup.outputs.VERSION_PFX }}
     runs-on: ubuntu-latest
     steps:
     - name: Check out repository code
@@ -219,7 +232,7 @@ jobs:
       with:
         dir_name: ${{ env.GEN_DOC_DIR }}
     - name: gen doc opts
-      run: ./local_tools/setJavadocInfoOptions.sh -a -v -b -hdr -dt -wt "FlbJavaMisc Library">docArgs.txt
+      run: ./local_tools/setJavadocInfoOptions.sh -a -v -b -hdr -dt -wt "FlbJavaMisc Library" "${{ env.VER_NUM }} " "${{ env.VER_PFX }}>docArgs.txt
     - name: gen doc
       run: javadoc -quiet -tag todo -Xmaxwarns 200 -d ${{ env.GEN_DOC_DIR }} @docArgs.txt -sourcepath './src' -subpackages flb | cat
       # piping to cat hides error-code returned by javadoc caused by missing documentation comments
