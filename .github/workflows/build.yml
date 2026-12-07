@@ -232,7 +232,7 @@ jobs:
       with:
         dir_name: ${{ env.GEN_DOC_DIR }}
     - name: gen doc opts
-      run: ./local_tools/setJavadocInfoOptions.sh -a -v -b -hdr -dt -wt "FlbJavaMisc Library" "${{ env.VER_NUM }} " "${{ env.VER_PFX }}>docArgs.txt
+      run: ./local_tools/setJavadocInfoOptions.sh -a -v -b -hdr -dt -wt "FlbJavaMisc Library" "${{ env.VER_NUM }} " "${{ env.VER_PFX }}">docArgs.txt
     - name: gen doc
       run: javadoc -quiet -tag todo -Xmaxwarns 200 -d ${{ env.GEN_DOC_DIR }} @docArgs.txt -sourcepath './src' -subpackages flb | cat
       # piping to cat hides error-code returned by javadoc caused by missing documentation comments
