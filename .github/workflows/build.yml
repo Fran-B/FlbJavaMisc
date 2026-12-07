@@ -53,6 +53,7 @@ jobs:
       VERSION_PFX: ${{ steps.check-git-tag.outputs.VERSION_PFX }}
       JAR_NAME: ${{ steps.create-names.outputs.JAR_NAME }}
       DOC_NAME: ${{ steps.create-names.outputs.DOC_NAME }}
+      README_FILE: 'ReadMe.txt'
 
     steps:
     - name: Check out repository code
@@ -272,13 +273,11 @@ jobs:
       RELEASE_TAG: ${{ needs.env_setup.outputs.RELEASE_TAG }}
       JAR_NAME: ${{ needs.env_setup.outputs.JAR_NAME }}
       DOC_NAME: ${{ needs.env_setup.outputs.DOC_NAME }}
+      README_FILE: ${{ needs.env_setup.outputs.README_FILE }}
       DOC_ARTIFACT: ${{ needs.doc.outputs.DOC_ARTIFACT }}
       JAR_ARTIFACT: ${{ needs.build.outputs.JAR_ARTIFACT }}
       LICENSE_ARTIFACT: ${{ needs.build.outputs.LICENSE_ARTIFACT }}
-      #name: github-pages
-      #github-pages: ${{ needs.doc.outputs.PAGES_ARTIFACT }}
-      #url: ${{ steps.deploy-pages.outputs.page_url }}
-    #if: ${{ inputs.version != '' }}
+      README_ARTIFACT: ${{ needs.build.outputs.README_ARTIFACT }}
     runs-on: ubuntu-latest
 
     steps:
@@ -315,6 +314,15 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         pattern: LICENSE.txt
+        path: release-assets
+        merge-multiple: false
+        skip-decompress: false
+
+    - name: Get readme
+      # see https://github.com/actions/download-artifact/tags
+      uses: actions/download-artifact@v8
+      with:
+        pattern: ${{ env.README_FILE }}
         path: release-assets
         merge-multiple: false
         skip-decompress: false
