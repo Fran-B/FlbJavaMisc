@@ -85,7 +85,7 @@ jobs:
           #TAG_ID=t${{ inputs.version }}
           VER_PFX='t'
         fi
-        TAG_ID=${{ VER_PFX }}${{ inputs.version }}
+        TAG_ID=$VER_PFX${{ inputs.version }}
         echo "VERSION_PFX=$VER_PFX" >> $GITHUB_OUTPUT
         echo "RELEASE_TAG=$TAG_ID" >> $GITHUB_OUTPUT
         echo "Checking tag $TAG_ID"
@@ -232,7 +232,7 @@ jobs:
       with:
         dir_name: ${{ env.GEN_DOC_DIR }}
     - name: gen doc opts
-      run: ./local_tools/setJavadocInfoOptions.sh -a -v -b -hdr -dt -wt "FlbJavaMisc Library" "${{ env.VER_NUM }} " "${{ env.VER_PFX }}>docArgs.txt
+      run: ./local_tools/setJavadocInfoOptions.sh -a -v -b -hdr -dt -wt "FlbJavaMisc Library" "${{ env.VER_NUM }} " "${{ env.VER_PFX }}">docArgs.txt
     - name: gen doc
       run: javadoc -quiet -tag todo -Xmaxwarns 200 -d ${{ env.GEN_DOC_DIR }} @docArgs.txt -sourcepath './src' -subpackages flb | cat
       # piping to cat hides error-code returned by javadoc caused by missing documentation comments
