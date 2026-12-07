@@ -11,24 +11,48 @@
 
 BEGIN {
     #lvl = 0;
-    pfx = "";
+    lvlPfx = "";
     errCnt = 0;
     isDebug = 0;
-    lvlIndent = "  ";
+    lineLimit = 78;
 }
 END {
     exit errCnt;
 }
 
 # publishes a "prefixed" line of text to stdout
-function pubPfxOutput(msg) {
+function pubPfxOutput(msg ,    cnt, linePfx) {
+    cnt = length(lvlPfx) + length(msg);
     if (msg == "")
     {
         print("");
     }
+    else if (cnt <= lineLimit)
+    {
+        print (lvlPfx msg);
+    }
     else
     {
-        print (pfx msg);
+        match(msg, /^ */);
+        cnt = RLENGTH;
+        if (2 < cnt)
+        {
+            # assume code line and print, with pfx, as-is
+            print (lvlPfx msg);
+        }
+        else
+        {
+            if (0 < cnt)
+            {
+                linePfx = lvlPfx sprintf("%*s", cnt, "");
+            }
+            else
+            {
+                linePfx = lvlPfx;
+            }
+                ?;
+            
+        }
     }
 }
 
@@ -60,11 +84,11 @@ function pubError(msg) {
 function setPrefix(lvl) {
     if (0 >= lvl)
     {
-        pfx = "";
+        lvlPfx = "";
     }
     else
     {
-        pfx = sprintf("%*s", lvl*2, "");
+        lvlPfx = sprintf("%*s", lvl*2, "");
     }
 }
 

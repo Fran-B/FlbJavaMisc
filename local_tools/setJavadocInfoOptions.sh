@@ -260,7 +260,7 @@ done
 verId=""
 verTag=""
 
-if [ "" != "${version}" ]
+if [ "" != "${version}" ] && [ " " != "${version}" ]
 then
     verId="version ${version}"
     verTag="${verTagPfx}${version}"
