@@ -33,4 +33,3 @@ Note that the release JAR file will run as the "test" application.
       -taglet ToDoTaglet -tagletpath jdoc.jar
 
   after the "-quiet" option to access that implementation.
-
