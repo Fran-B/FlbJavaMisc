@@ -15,6 +15,7 @@ on:
         options:
         - test
         - release
+        - doc_only
       version:
         description: 'Version number'
         required: false
@@ -279,6 +280,7 @@ jobs:
       LICENSE_ARTIFACT: ${{ needs.build.outputs.LICENSE_ARTIFACT }}
       README_ARTIFACT: ${{ needs.build.outputs.README_ARTIFACT }}
     runs-on: ubuntu-latest
+    if: ${{ inputs.build_type != 'doc_only' }}
 
     steps:
     - run: echo "Version is '${{inputs.version}}'"
